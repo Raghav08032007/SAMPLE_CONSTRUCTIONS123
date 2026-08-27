@@ -68,7 +68,8 @@ export default function TestimonialsPage() {
       setSubmittedSuccess(true);
       reset();
     } catch (err: any) {
-      setServerError(err.response?.data?.error || 'Failed to submit review. Please try again.');
+      const serverMessage = err.response?.data?.error || err.response?.data?.message || err.message;
+      setServerError(serverMessage || 'Failed to submit review. Please try again.');
     }
   };
 

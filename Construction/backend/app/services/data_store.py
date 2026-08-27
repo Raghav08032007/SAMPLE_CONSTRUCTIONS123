@@ -5,6 +5,7 @@ Provides seamless hybrid storage: uses Supabase DB when available, with automati
 
 import uuid
 import re
+from datetime import datetime, timezone
 from app.services.supabase_service import get_supabase_admin
 
 def slugify(text: str) -> str:
@@ -418,25 +419,38 @@ class MemoryDataStore:
         return self.testimonials
 
     def add_testimonial(self, data):
-        new_t = {
-            "id": f"t-{uuid.uuid4()}",
+        db_payload = {
+            "client_name": data.get("client_name"),
+            "rating": data.get("rating", 5),
+            "quote": data.get("quote"),
+            "status": "pending"
+        }
+        if data.get("project_id"):
+            db_payload["project_id"] = data.get("project_id")
+
+        try:
+            supabase = get_supabase_admin()
+            res = supabase.table("testimonials").insert(db_payload).execute()
+            if res.data:
+                created = res.data[0]
+                self.testimonials.insert(0, created)
+                return created
+        except Exception as e:
+            print("Supabase add_testimonial insert error:", e)
+
+        fallback_t = {
+            "id": str(uuid.uuid4()),
             "client_name": data.get("client_name"),
             "rating": data.get("rating", 5),
             "quote": data.get("quote"),
             "status": "pending",
-            "submitted_at": "now()"
+            "submitted_at": datetime.now(timezone.utc).isoformat()
         }
+        if data.get("project_id"):
+            fallback_t["project_id"] = data.get("project_id")
 
-        try:
-            supabase = get_supabase_admin()
-            res = supabase.table("testimonials").insert(new_t).execute()
-            if res.data:
-                new_t = res.data[0]
-        except Exception:
-            pass
-
-        self.testimonials.insert(0, new_t)
-        return new_t
+        self.testimonials.insert(0, fallback_t)
+        return fallback_t
 
     def update_testimonial(self, testimonial_id, data):
         try:
@@ -444,8 +458,8 @@ class MemoryDataStore:
             res = supabase.table("testimonials").update(data).eq("id", testimonial_id).execute()
             if res.data:
                 return res.data[0]
-        except Exception:
-            pass
+        except Exception as e:
+            print("Supabase update_testimonial error:", e)
 
         for t in self.testimonials:
             if t.get("id") == testimonial_id:
@@ -459,13 +473,12 @@ class MemoryDataStore:
             res = supabase.table("leads").select("*").order("created_at", desc=True).execute()
             if res.data:
                 return res.data
-        except Exception:
-            pass
+        except Exception as e:
+            print("Supabase get_leads error:", e)
         return self.leads
 
     def add_lead(self, data):
-        new_lead = {
-            "id": f"lead-{uuid.uuid4()}",
+        db_payload = {
             "name": data.get("name"),
             "phone": data.get("phone"),
             "email": data.get("email"),
@@ -474,20 +487,26 @@ class MemoryDataStore:
             "plot_size": data.get("plot_size"),
             "budget_range": data.get("budget_range"),
             "message": data.get("message"),
-            "status": "new",
-            "created_at": "now()"
+            "status": "new"
         }
 
         try:
             supabase = get_supabase_admin()
-            res = supabase.table("leads").insert(new_lead).execute()
+            res = supabase.table("leads").insert(db_payload).execute()
             if res.data:
-                new_lead = res.data[0]
-        except Exception:
-            pass
+                created = res.data[0]
+                self.leads.insert(0, created)
+                return created
+        except Exception as e:
+            print("Supabase add_lead insert error:", e)
 
-        self.leads.insert(0, new_lead)
-        return new_lead
+        fallback_lead = {
+            "id": str(uuid.uuid4()),
+            **db_payload,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        self.leads.insert(0, fallback_lead)
+        return fallback_lead
 
     def update_lead(self, lead_id, data):
         try:
@@ -495,8 +514,8 @@ class MemoryDataStore:
             res = supabase.table("leads").update(data).eq("id", lead_id).execute()
             if res.data:
                 return res.data[0]
-        except Exception:
-            pass
+        except Exception as e:
+            print("Supabase update_lead error:", e)
 
         for l in self.leads:
             if l.get("id") == lead_id:
@@ -514,8 +533,8 @@ class MemoryDataStore:
             res = query.execute()
             if res.data:
                 return res.data
-        except Exception:
-            pass
+        except Exception as e:
+            print("Supabase get_all_services error:", e)
 
         if published_only:
             return [s for s in self.services if s.get("status") == "published"]
@@ -527,8 +546,8 @@ class MemoryDataStore:
             res = supabase.table("services").select("*").or_(f"id.eq.{identifier},slug.eq.{identifier}").execute()
             if res.data:
                 return res.data[0]
-        except Exception:
-            pass
+        except Exception as e:
+            print("Supabase get_service_by_id_or_slug error:", e)
 
         for s in self.services:
             if s.get("id") == identifier or s.get("slug") == identifier:
@@ -538,8 +557,7 @@ class MemoryDataStore:
     def create_service(self, data):
         title = data.get("title", "New Construction Service")
         slug = data.get("slug") or slugify(title)
-        new_service = {
-            "id": f"srv-{uuid.uuid4()}",
+        db_payload = {
             "title": title,
             "slug": slug,
             "category": data.get("category", "residential"),
@@ -548,20 +566,26 @@ class MemoryDataStore:
             "scope_range": data.get("scope_range", "Custom Quote"),
             "icon_name": data.get("icon_name", "Building2"),
             "status": data.get("status", "published"),
-            "steps": data.get("steps", []),
-            "created_at": "now()"
+            "steps": data.get("steps", [])
         }
 
         try:
             supabase = get_supabase_admin()
-            res = supabase.table("services").insert(new_service).execute()
+            res = supabase.table("services").insert(db_payload).execute()
             if res.data:
-                new_service = res.data[0]
-        except Exception:
-            pass
+                created = res.data[0]
+                self.services.insert(0, created)
+                return created
+        except Exception as e:
+            print("Supabase create_service insert error:", e)
 
-        self.services.insert(0, new_service)
-        return new_service
+        fallback_service = {
+            "id": str(uuid.uuid4()),
+            **db_payload,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        self.services.insert(0, fallback_service)
+        return fallback_service
 
     def update_service(self, service_id, data):
         if "title" in data and not data.get("slug"):
