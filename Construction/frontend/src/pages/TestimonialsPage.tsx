@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { apiClient } from '../lib/api';
+import { supabase } from '../lib/supabase';
 import { Star, Send, CheckCircle2, MessageSquare } from 'lucide-react';
 
 const testimonialSchema = z.object({
@@ -53,7 +54,15 @@ export default function TestimonialsPage() {
         const res = await apiClient.get('/testimonials');
         setTestimonials(res.data.testimonials || []);
       } catch (err) {
-        console.error('Error fetching testimonials:', err);
+        console.error('Error fetching testimonials via API, fallback to Supabase:', err);
+        try {
+          const { data, error } = await supabase.from('testimonials').select('*, projects(title, category)').eq('status', 'approved');
+          if (!error && data) {
+            setTestimonials(data);
+          }
+        } catch (sErr) {
+          console.error('Supabase direct fetch error:', sErr);
+        }
       } finally {
         setLoading(false);
       }
@@ -63,13 +72,43 @@ export default function TestimonialsPage() {
 
   const onSubmit = async (data: TestimonialFormValues) => {
     setServerError(null);
+    let success = false;
+    let errorMessage = '';
+
+    // Strategy 1: Flask backend API
     try {
       await apiClient.post('/testimonials', data);
+      success = true;
+    } catch (err: any) {
+      console.warn('Backend API submission failed, attempting direct Supabase storage:', err);
+      errorMessage = err.response?.data?.error || err.response?.data?.message || err.message || '';
+      
+      // Strategy 2: Direct Supabase database persistence from frontend
+      try {
+        const { error: sErr } = await supabase.from('testimonials').insert({
+          client_name: data.client_name,
+          rating: data.rating,
+          quote: data.quote,
+          status: 'pending'
+        });
+
+        if (!sErr) {
+          success = true;
+        } else {
+          console.error('Supabase direct insert error:', sErr);
+          errorMessage = sErr.message || errorMessage;
+        }
+      } catch (directErr: any) {
+        console.error('Supabase client error:', directErr);
+        errorMessage = directErr.message || errorMessage;
+      }
+    }
+
+    if (success) {
       setSubmittedSuccess(true);
       reset();
-    } catch (err: any) {
-      const serverMessage = err.response?.data?.error || err.response?.data?.message || err.message;
-      setServerError(serverMessage || 'Failed to submit review. Please try again.');
+    } else {
+      setServerError(errorMessage || 'Failed to submit review. Please try again.');
     }
   };
 

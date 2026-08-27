@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { apiClient } from '../lib/api';
+import { supabase } from '../lib/supabase';
 import { Send, CheckCircle2, Phone, Mail, MapPin, MessageSquare } from 'lucide-react';
 
 const leadSchema = z.object({
@@ -37,12 +38,42 @@ export default function ContactPage() {
 
   const onSubmit = async (data: LeadFormValues) => {
     setServerError(null);
+    let successState = false;
+    let errorMessage = '';
+
     try {
       await apiClient.post('/leads', data);
+      successState = true;
+    } catch (err: any) {
+      console.warn('Backend lead submission failed, attempting direct Supabase storage:', err);
+      errorMessage = err.response?.data?.error || err.response?.data?.message || err.message || '';
+      try {
+        const { error: sErr } = await supabase.from('leads').insert({
+          name: data.name,
+          phone: data.phone,
+          email: data.email || null,
+          plot_size: data.plot_size || null,
+          budget_range: data.budget_range || null,
+          location: data.location,
+          project_type: data.project_type,
+          message: data.message || null,
+          status: 'new'
+        });
+        if (!sErr) {
+          successState = true;
+        } else {
+          errorMessage = sErr.message || errorMessage;
+        }
+      } catch (directErr: any) {
+        errorMessage = directErr.message || errorMessage;
+      }
+    }
+
+    if (successState) {
       setSuccess(true);
       reset();
-    } catch (err: any) {
-      setServerError(err.response?.data?.error || 'Failed to submit quote request. Please try again.');
+    } else {
+      setServerError(errorMessage || 'Failed to submit quote request. Please try again.');
     }
   };
 
