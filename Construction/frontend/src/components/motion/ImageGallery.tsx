@@ -141,7 +141,7 @@ export function ImageGallery({
                 />
               </AnimatePresence>
               <p className="text-center text-xs text-neutral-400 mt-2 font-medium">
-                {selectedIndex + 1} / {images.length} — {images[selectedIndex].alt || 'SRM Homes Architectural Photo'}
+                {selectedIndex + 1} / {images.length} — {images[selectedIndex].alt || 'Velura Constructions and Promoters Architectural Photo'}
               </p>
             </div>
 

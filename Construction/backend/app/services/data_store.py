@@ -1,5 +1,5 @@
 """
-Unified Data Store Handler for SRM Homes.
+Unified Data Store Handler for Velura Constructions and Promoters.
 Provides seamless hybrid storage: uses Supabase DB when available, with automatic high-reliability local disk file persistence (local_db.json) so admin saving and public rendering ALWAYS succeed with zero data loss on server restarts.
 """
 
@@ -93,7 +93,7 @@ INITIAL_TESTIMONIALS = [
         "id": "t-1",
         "client_name": "Rajesh V.",
         "rating": 5,
-        "quote": "SRM Homes turned our dream villa into reality. Their attention to terracotta architectural details and structural precision was world class. Completed right on schedule!",
+        "quote": "Velura Constructions and Promoters turned our dream villa into reality. Their attention to terracotta architectural details and structural precision was world class. Completed right on schedule!",
         "status": "approved",
         "submitted_at": "2026-08-15T10:00:00Z"
     },
@@ -101,7 +101,7 @@ INITIAL_TESTIMONIALS = [
         "id": "t-2",
         "client_name": "Sundaram Iyer",
         "rating": 5,
-        "quote": "Restoring a 60-year ancestral property seemed daunting, but SRM Homes managed the structural reinforcement flawlessly while keeping our heritage essence intact.",
+        "quote": "Restoring a 60-year ancestral property seemed daunting, but Velura Constructions and Promoters managed the structural reinforcement flawlessly while keeping our heritage essence intact.",
         "status": "approved",
         "submitted_at": "2026-08-10T14:30:00Z"
     }

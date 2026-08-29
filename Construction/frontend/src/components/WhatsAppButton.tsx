@@ -8,7 +8,7 @@ interface WhatsAppButtonProps {
 
 export default function WhatsAppButton({
   phoneNumber = '919363616921',
-  message = 'Hello SRM Homes Team! I would like to inquire about an architectural construction project.',
+  message = 'Hello Velura Constructions & Promoters Team! I would like to inquire about an architectural construction project.',
 }: WhatsAppButtonProps) {
   const encodedMessage = encodeURIComponent(message);
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
@@ -26,7 +26,7 @@ export default function WhatsAppButton({
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Contact SRM Homes on WhatsApp"
+        aria-label="Contact Velura Constructions and Promoters on WhatsApp"
         className="relative flex items-center justify-center w-14 h-14 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-full shadow-[0_8px_25px_rgba(37,211,102,0.4)] hover:shadow-[0_12px_30px_rgba(37,211,102,0.6)] transition-all duration-300 transform hover:scale-110 active:scale-95"
       >
         {/* Pulsing Outer Ring */}

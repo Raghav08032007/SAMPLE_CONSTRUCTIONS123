@@ -38,7 +38,7 @@ def login():
                 "username": DEFAULT_ADMIN_USER,
                 "email": DEFAULT_ADMIN_EMAIL,
                 "role": "admin",
-                "name": "SRM Homes Administrator"
+                "name": "Velura Constructions & Promoters Administrator"
             }
         }), 200
 

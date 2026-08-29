@@ -1,5 +1,5 @@
 -- ==========================================================
--- SRM HOMES SEED DATA
+-- VELURA CONSTRUCTIONS AND PROMOTERS SEED DATA
 -- 6 Seed Projects (Residential, Commercial, Renovation)
 -- 5 Seed Testimonials
 -- Project Images with Cover, Gallery, Before, and After tags
@@ -21,6 +21,7 @@ values
   'residential',
   'Anna Nagar, Chennai',
   2400,
+  
   3800,
   14,
   '₹1.5Cr – ₹2.0Cr',
@@ -171,21 +172,21 @@ values
   'a1b2c3d4-0001-4000-8000-000000000001',
   'Rajesh V.',
   5,
-  'SRM Homes turned our dream villa into reality. Their attention to terracotta architectural details and structural precision was world class. Completed right on schedule!',
+  'Velura Constructions and Promoters turned our dream villa into reality. Their attention to terracotta architectural details and structural precision was world class. Completed right on schedule!',
   'approved'
 ),
 (
   'a1b2c3d4-0003-4000-8000-000000000003',
   'Sundaram Iyer',
   5,
-  'Restoring a 60-year ancestral property seemed daunting, but SRM Homes managed the structural reinforcement flawlessly while keeping our heritage essence intact.',
+  'Restoring a 60-year ancestral property seemed daunting, but Velura Constructions and Promoters managed the structural reinforcement flawlessly while keeping our heritage essence intact.',
   'approved'
 ),
 (
   'a1b2c3d4-0002-4000-8000-000000000002',
   'Siddharth Menon (Director, Apex Tech)',
   5,
-  'Exceptional execution on our commercial IT hub. From green building certifications to safety standards, SRM Homes proved to be the most reliable construction partners in Chennai.',
+  'Exceptional execution on our commercial IT hub. From green building certifications to safety standards, Velura Constructions and Promoters proved to be the most reliable construction partners in Chennai.',
   'approved'
 ),
 (

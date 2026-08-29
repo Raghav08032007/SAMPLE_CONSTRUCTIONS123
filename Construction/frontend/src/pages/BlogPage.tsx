@@ -55,7 +55,7 @@ export default function BlogPage() {
       {/* Header */}
       <div className="space-y-3 text-center max-w-2xl mx-auto">
         <span className="text-xs uppercase tracking-wider font-semibold text-primary-500">Architectural Insights</span>
-        <h1 className="text-4xl font-serif font-bold text-neutral-charcoal">SRM Homes Blog & Local SEO Guides</h1>
+        <h1 className="text-4xl font-serif font-bold text-neutral-charcoal">Velura Constructions & Promoters Blog & Guides</h1>
         <p className="text-neutral-600">
           Expert articles on structural design, building approvals, material selection, and home construction tips.
         </p>

@@ -118,7 +118,7 @@
       "id": "t-1",
       "client_name": "Rajesh V.",
       "rating": 5,
-      "quote": "SRM Homes turned our dream villa into reality. Their attention to terracotta architectural details and structural precision was world class. Completed right on schedule!",
+      "quote": "Velura Constructions and Promoters turned our dream villa into reality. Their attention to terracotta architectural details and structural precision was world class. Completed right on schedule!",
       "status": "approved",
       "submitted_at": "2026-08-15T10:00:00Z"
     },
@@ -126,12 +126,25 @@
       "id": "t-2",
       "client_name": "Sundaram Iyer",
       "rating": 5,
-      "quote": "Restoring a 60-year ancestral property seemed daunting, but SRM Homes managed the structural reinforcement flawlessly while keeping our heritage essence intact.",
+      "quote": "Restoring a 60-year ancestral property seemed daunting, but Velura Constructions and Promoters managed the structural reinforcement flawlessly while keeping our heritage essence intact.",
       "status": "approved",
       "submitted_at": "2026-08-10T14:30:00Z"
     }
   ],
   "leads": [
+    {
+      "id": "a043b2c0-dce3-41bb-a8cf-a0a7372196c3",
+      "name": "Raghav Sp",
+      "phone": "9500014945",
+      "email": "raghavsp80@gmail.com",
+      "location": "chennai",
+      "project_type": "residential",
+      "plot_size": 2400.0,
+      "budget_range": "₹1.0Cr – ₹1.5Cr",
+      "message": "nice one",
+      "status": "new",
+      "created_at": "2026-08-29T08:30:33.277168+00:00"
+    },
     {
       "id": "lead-1",
       "name": "Ramesh Kumar",

@@ -119,7 +119,7 @@ export default function TestimonialsPage() {
         <span className="text-xs uppercase tracking-wider font-semibold text-primary-500">Client Feedback</span>
         <h1 className="text-4xl font-serif font-bold text-neutral-charcoal">Homeowner Reviews & Testimonials</h1>
         <p className="text-neutral-600">
-          Read real reviews from homeowners and business developers who built their architectural projects with SRM Homes.
+          Read real reviews from homeowners and business developers who built their architectural projects with Velura Constructions and Promoters.
         </p>
       </div>
 
@@ -240,7 +240,7 @@ export default function TestimonialsPage() {
                 <textarea
                   {...register('quote')}
                   rows={4}
-                  placeholder="Share details of your experience with SRM Homes..."
+                  placeholder="Share details of your experience with Velura Constructions and Promoters..."
                   className="w-full px-3.5 py-2.5 bg-neutral-sand border border-neutral-concrete rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
                 />
                 {errors.quote && <p className="text-xs text-red-600">{errors.quote.message}</p>}

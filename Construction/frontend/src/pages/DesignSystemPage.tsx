@@ -142,7 +142,7 @@ export default function DesignSystemPage() {
           beforeUrl={sampleBefore}
           afterUrl={sampleAfter}
           beforeLabel="OLD STRUCTURE"
-          afterLabel="SRM HOMES REDESIGN"
+          afterLabel="VELURA CONSTRUCTIONS & PROMOTERS REDESIGN"
           className="w-full h-80 md:h-[450px]"
         />
       </section>

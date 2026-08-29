@@ -1,5 +1,5 @@
 """
-Database & Storage Setup Script for SRM Homes Supabase Project
+Database & Storage Setup Script for Velura Constructions and Promoters Supabase Project
 Project ID: ketsdmnghrzdjubeibvm
 """
 

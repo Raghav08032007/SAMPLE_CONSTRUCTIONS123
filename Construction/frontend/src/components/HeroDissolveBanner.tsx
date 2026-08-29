@@ -108,7 +108,7 @@ export default function HeroDissolveBanner() {
           </h1>
 
           <p className="text-sm sm:text-base lg:text-lg text-neutral-200 leading-relaxed font-sans max-w-2xl">
-            From bespoke residential villas to modern commercial landmark structures, SRM Homes blends timeless architectural aesthetics with uncompromised engineering precision.
+            From bespoke residential villas to modern commercial landmark structures, Velura Constructions and Promoters blends timeless architectural aesthetics with uncompromised engineering precision.
           </p>
 
           {/* Action Buttons */}

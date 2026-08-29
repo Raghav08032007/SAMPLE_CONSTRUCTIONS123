@@ -15,7 +15,7 @@ export function BeforeAfterSlider({
   beforeUrl,
   afterUrl,
   beforeLabel = 'BEFORE',
-  afterLabel = 'AFTER (SRM HOMES)',
+  afterLabel = 'AFTER (VELURA CONSTRUCTIONS & PROMOTERS)',
   initialPosition = 50,
   className = '',
 }: BeforeAfterSliderProps) {

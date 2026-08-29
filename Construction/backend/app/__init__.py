@@ -1,5 +1,5 @@
 """
-SRM Homes Backend Application Factory
+Velura Constructions and Promoters Backend Application Factory
 """
 
 from flask import Flask, jsonify

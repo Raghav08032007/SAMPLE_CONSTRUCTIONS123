@@ -39,7 +39,7 @@ export default function BlogPostDetailPage() {
 
       <div className="prose prose-neutral max-w-none text-neutral-700 leading-relaxed space-y-6 text-base font-sans">
         <p>
-          Building a luxury home in coastal Tamil Nadu requires balancing high humidity, seasonal monsoons, and intense tropical heat with contemporary aesthetics. Over the past year, SRM Homes has spearheaded several architectural innovations:
+          Building a luxury home in coastal Tamil Nadu requires balancing high humidity, seasonal monsoons, and intense tropical heat with contemporary aesthetics. Over the past year, Velura Constructions and Promoters has spearheaded several architectural innovations:
         </p>
 
         <h3 className="text-xl font-serif font-bold text-neutral-charcoal">1. Terracotta Jali Walls for Passive Cooling</h3>

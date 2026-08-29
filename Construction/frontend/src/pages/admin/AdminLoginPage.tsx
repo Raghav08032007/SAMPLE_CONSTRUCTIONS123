@@ -204,7 +204,7 @@ export default function AdminLoginPage() {
             href="/"
             className="text-xs font-semibold text-neutral-500 hover:text-primary-600 transition-colors"
           >
-            ← Back to SRM Homes Website
+            ← Back to Velura Constructions & Promoters Website
           </a>
         </div>
 

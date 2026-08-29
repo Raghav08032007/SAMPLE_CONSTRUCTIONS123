@@ -8,7 +8,7 @@ load_dotenv()
 
 class Config:
     """
-    Centralized configuration management for SRM Homes Flask Backend.
+    Centralized configuration management for Velura Constructions and Promoters Flask Backend.
     Enforces required environment variable presence.
     """
     SUPABASE_URL = os.getenv("SUPABASE_URL", "")

@@ -42,14 +42,14 @@ function PublicHeader() {
     <header className="bg-white/95 backdrop-blur-md border-b border-neutral-concrete sticky top-0 z-40 px-6 py-4 flex items-center justify-between shadow-warm transition-all duration-300">
       <Link to="/" className="flex items-center space-x-3 group">
         <div className="w-10 h-10 bg-neutral-charcoal group-hover:bg-primary-500 transition-colors rounded-architectural flex items-center justify-center text-white font-serif font-bold text-xl shadow-warm">
-          S
+          V
         </div>
         <div className="flex flex-col">
-          <span className="font-serif font-bold text-lg tracking-wider text-neutral-charcoal leading-none">
-            SRM HOMES
+          <span className="font-serif font-bold text-base tracking-wider text-neutral-charcoal leading-none">
+            VELURA CONSTRUCTIONS
           </span>
-          <span className="text-[10px] tracking-widest text-primary-500 uppercase font-bold mt-0.5">
-            Architectural Construction
+          <span className="text-[9px] tracking-widest text-primary-500 uppercase font-bold mt-0.5">
+            & PROMOTERS
           </span>
         </div>
       </Link>
@@ -115,7 +115,7 @@ function NavigationHeader() {
 
         <div className="flex items-center space-x-3">
           <Link to="/admin/dashboard" className="text-xl font-serif font-extrabold text-white tracking-wider hover:text-primary-400 transition-colors flex items-center space-x-2">
-            <span>SRM HOMES</span>
+            <span>VELURA CONSTRUCTIONS & PROMOTERS</span>
             <span className="px-2 py-0.5 bg-primary-500 text-white text-[10px] font-bold uppercase tracking-widest rounded">
               Admin
             </span>

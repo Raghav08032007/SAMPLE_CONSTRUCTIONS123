@@ -154,7 +154,7 @@ export default function ProjectDetailPage() {
               beforeUrl={beforeImg}
               afterUrl={afterImg}
               beforeLabel="BEFORE RENOVATION"
-              afterLabel="AFTER (SRM HOMES)"
+              afterLabel="AFTER (VELURA CONSTRUCTIONS & PROMOTERS)"
               className="w-full h-80 md:h-[450px]"
             />
           </section>

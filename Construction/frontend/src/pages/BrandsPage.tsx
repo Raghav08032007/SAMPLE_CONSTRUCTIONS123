@@ -44,7 +44,7 @@ export default function BrandsPage() {
         <span className="text-xs uppercase tracking-wider font-semibold text-primary-500">Material Integrity</span>
         <h1 className="text-4xl font-serif font-bold text-neutral-charcoal">Partnered Brands & Materials</h1>
         <p className="text-neutral-600">
-          SRM Homes exclusively partners with premier international and national manufacturers to guarantee 100% structural durability.
+          Velura Constructions and Promoters exclusively partners with premier international and national manufacturers to guarantee 100% structural durability.
         </p>
       </div>
 

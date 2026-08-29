@@ -52,7 +52,7 @@ export default function AdminDashboardPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="text-xs uppercase tracking-wider font-bold text-primary-500">Admin Control Center</span>
-          <h1 className="text-3xl font-serif font-extrabold text-neutral-charcoal">SRM Homes Management Dashboard</h1>
+          <h1 className="text-3xl font-serif font-extrabold text-neutral-charcoal">Velura Constructions and Promoters Dashboard</h1>
         </div>
         <div className="flex items-center space-x-3">
           <Link

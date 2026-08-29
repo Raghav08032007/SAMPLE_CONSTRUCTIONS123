@@ -1,5 +1,5 @@
 -- ==========================================================
--- SRM HOMES DATABASE SCHEMA & ROW LEVEL SECURITY (RLS) POLICIES
+-- VELURA CONSTRUCTIONS AND PROMOTERS DATABASE SCHEMA & ROW LEVEL SECURITY (RLS) POLICIES
 -- Target Supabase Instance: ketsdmnghrzdjubeibvm
 -- ==========================================================
 

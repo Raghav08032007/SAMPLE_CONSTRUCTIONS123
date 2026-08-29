@@ -78,7 +78,7 @@ export default function ContactPage() {
   };
 
   const whatsappMessage = encodeURIComponent(
-    'Hello SRM Homes Team! I would like to inquire about an architectural construction project.'
+    'Hello Velura Constructions & Promoters Team! I would like to inquire about an architectural construction project.'
   );
 
   return (
@@ -96,11 +96,11 @@ export default function ContactPage() {
         {/* Contact Info Sidebar */}
         <div className="lg:col-span-5 space-y-8">
           <div className="p-8 bg-neutral-charcoal text-neutral-sand rounded-architectural space-y-6 shadow-warm-lg">
-            <h2 className="text-2xl font-serif font-bold text-white">SRM Homes Headquarters</h2>
+            <h2 className="text-2xl font-serif font-bold text-white">Velura Constructions & Promoters Headquarters</h2>
             <div className="space-y-4 text-sm">
               <div className="flex items-start space-x-3">
                 <MapPin className="w-5 h-5 text-primary-400 flex-shrink-0 mt-0.5" />
-                <span>SRM Towers, 4th Floor, Anna Nagar East, Chennai, Tamil Nadu 600102</span>
+                <span>Velura Towers, 4th Floor, Anna Nagar East, Chennai, Tamil Nadu 600102</span>
               </div>
               <div className="flex items-center space-x-3">
                 <Phone className="w-5 h-5 text-primary-400 flex-shrink-0" />
@@ -108,7 +108,7 @@ export default function ContactPage() {
               </div>
               <div className="flex items-center space-x-3">
                 <Mail className="w-5 h-5 text-primary-400 flex-shrink-0" />
-                <span>contact@srmhomes.com</span>
+                <span>contact@veluraconstructions.com</span>
               </div>
             </div>
           </div>
