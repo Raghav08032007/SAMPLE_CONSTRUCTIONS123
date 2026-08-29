@@ -31,6 +31,7 @@ INITIAL_PROJECTS = [
         "sort_order": 1,
         "lat": 13.0878,
         "lng": 80.2170,
+        "map_url": "https://maps.google.com/maps?q=13.0878,80.2170&z=15&output=embed",
         "project_images": [
             {"id": "img-1", "project_id": "a1b2c3d4-0001-4000-8000-000000000001", "image_url": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80", "image_type": "cover", "sort_order": 1},
             {"id": "img-2", "project_id": "a1b2c3d4-0001-4000-8000-000000000001", "image_url": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80", "image_type": "gallery", "sort_order": 2},
@@ -53,6 +54,7 @@ INITIAL_PROJECTS = [
         "sort_order": 2,
         "lat": 12.9716,
         "lng": 80.2452,
+        "map_url": "https://maps.google.com/maps?q=12.9716,80.2452&z=15&output=embed",
         "project_images": [
             {"id": "img-4", "project_id": "a1b2c3d4-0002-4000-8000-000000000002", "image_url": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80", "image_type": "cover", "sort_order": 1}
         ]
@@ -73,6 +75,7 @@ INITIAL_PROJECTS = [
         "sort_order": 3,
         "lat": 13.0339,
         "lng": 80.2696,
+        "map_url": "https://maps.google.com/maps?q=13.0339,80.2696&z=15&output=embed",
         "project_images": [
             {"id": "img-5", "project_id": "a1b2c3d4-0003-4000-8000-000000000003", "image_url": "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=80", "image_type": "cover", "sort_order": 1},
             {"id": "img-6", "project_id": "a1b2c3d4-0003-4000-8000-000000000003", "image_url": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80", "image_type": "before", "sort_order": 2},
@@ -193,7 +196,99 @@ class MemoryDataStore:
         self.testimonials = list(INITIAL_TESTIMONIALS)
         self.leads = list(INITIAL_LEADS)
         self.services = list(INITIAL_SERVICES)
+        self._seed_supabase_if_empty()
 
+    def _seed_supabase_if_empty(self):
+        """Auto-seed initial dataset into Supabase DB if tables are newly created and empty."""
+        try:
+            supabase = get_supabase_admin()
+            # Seed Projects
+            p_res = supabase.table("projects").select("id").limit(1).execute()
+            if p_res.data == []:
+                print("Seeding initial projects into Supabase...")
+                for p in INITIAL_PROJECTS:
+                    db_p = {
+                        "id": p["id"],
+                        "title": p["title"],
+                        "slug": p["slug"],
+                        "category": p["category"],
+                        "location": p.get("location", ""),
+                        "plot_size": p.get("plot_size"),
+                        "built_up_area": p.get("built_up_area"),
+                        "duration_months": p.get("duration_months"),
+                        "budget_range": p.get("budget_range", ""),
+                        "description": p.get("description", ""),
+                        "lat": p.get("lat", 13.0878),
+                        "lng": p.get("lng", 80.2170),
+                        "map_url": p.get("map_url", ""),
+                        "status": p.get("status", "published"),
+                        "is_featured": p.get("is_featured", True),
+                        "sort_order": p.get("sort_order", 1)
+                    }
+                    supabase.table("projects").insert(db_p).execute()
+                    for img in p.get("project_images", []):
+                        db_img = {
+                            "project_id": p["id"],
+                            "image_url": img["image_url"],
+                            "image_type": img.get("image_type", "gallery"),
+                            "sort_order": img.get("sort_order", 1)
+                        }
+                        supabase.table("project_images").insert(db_img).execute()
+
+            # Seed Services
+            s_res = supabase.table("services").select("id").limit(1).execute()
+            if s_res.data == []:
+                print("Seeding initial services into Supabase...")
+                for s in INITIAL_SERVICES:
+                    db_s = {
+                        "id": s["id"],
+                        "title": s["title"],
+                        "slug": s["slug"],
+                        "category": s.get("category", "residential"),
+                        "description": s.get("description", ""),
+                        "image_url": s.get("image_url", ""),
+                        "scope_range": s.get("scope_range", ""),
+                        "icon_name": s.get("icon_name", "Building2"),
+                        "status": s.get("status", "published"),
+                        "steps": s.get("steps", [])
+                    }
+                    supabase.table("services").insert(db_s).execute()
+
+            # Seed Testimonials
+            t_res = supabase.table("testimonials").select("id").limit(1).execute()
+            if t_res.data == []:
+                print("Seeding initial testimonials into Supabase...")
+                for t in INITIAL_TESTIMONIALS:
+                    db_t = {
+                        "client_name": t["client_name"],
+                        "rating": t.get("rating", 5),
+                        "quote": t.get("quote", ""),
+                        "status": t.get("status", "approved")
+                    }
+                    supabase.table("testimonials").insert(db_t).execute()
+
+            # Seed Leads
+            l_res = supabase.table("leads").select("id").limit(1).execute()
+            if l_res.data == []:
+                print("Seeding initial leads into Supabase...")
+                for l in INITIAL_LEADS:
+                    db_l = {
+                        "name": l["name"],
+                        "phone": l.get("phone", ""),
+                        "email": l.get("email", ""),
+                        "location": l.get("location", ""),
+                        "project_type": l.get("project_type", ""),
+                        "plot_size": l.get("plot_size"),
+                        "budget_range": l.get("budget_range", ""),
+                        "status": l.get("status", "new")
+                    }
+                    supabase.table("leads").insert(db_l).execute()
+
+        except Exception as e:
+            if "Invalid API key" in str(e) or "invalid claim" in str(e):
+                print("[DataStore] Running in hybrid memory mode (Supabase key is placeholder). Local storage is active.")
+            else:
+                print("[DataStore] Supabase auto-seed note:", e)
 
     def get_public_projects(self, category=None, featured=None):
         try:
@@ -204,10 +299,10 @@ class MemoryDataStore:
             if featured == "true":
                 query = query.eq("is_featured", True)
             res = query.order("sort_order").execute()
-            if res.data:
+            if res.data is not None:
                 return res.data
-        except Exception:
-            pass
+        except Exception as e:
+            print("Supabase get_public_projects error:", e)
 
         # Fallback to local memory store
         result = [p for p in self.projects if p.get("status") == "published"]
@@ -221,10 +316,11 @@ class MemoryDataStore:
         try:
             supabase = get_supabase_admin()
             res = supabase.table("projects").select("*, project_images(*)").order("created_at", desc=True).execute()
-            if res.data:
+            if res.data is not None:
                 return res.data
-        except Exception:
-            pass
+        except Exception as e:
+            print("Supabase get_all_admin_projects error:", e)
+
         return self.projects
 
     def get_project_by_id_or_slug(self, identifier, is_slug=False):
@@ -232,10 +328,10 @@ class MemoryDataStore:
             supabase = get_supabase_admin()
             field = "slug" if is_slug else "id"
             res = supabase.table("projects").select("*, project_images(*)").eq(field, identifier).execute()
-            if res.data:
+            if res.data and len(res.data) > 0:
                 return res.data[0]
-        except Exception:
-            pass
+        except Exception as e:
+            print("Supabase get_project_by_id_or_slug error:", e)
 
         # Fallback
         for p in self.projects:
@@ -279,7 +375,8 @@ class MemoryDataStore:
         # Try Supabase insert
         try:
             supabase = get_supabase_admin()
-            res = supabase.table("projects").insert({
+            db_payload = {
+                "id": new_id,
                 "title": title,
                 "slug": slug,
                 "category": new_project["category"],
@@ -293,36 +390,48 @@ class MemoryDataStore:
                 "lng": new_project["lng"],
                 "map_url": new_project["map_url"],
                 "status": new_project["status"],
-                "is_featured": new_project["is_featured"]
-            }).execute()
-            if res.data:
+                "is_featured": new_project["is_featured"],
+                "sort_order": new_project["sort_order"]
+            }
+            res = supabase.table("projects").insert(db_payload).execute()
+            if res.data and len(res.data) > 0:
                 created_p = res.data[0]
                 created_p["project_images"] = []
+                self.projects = [p for p in self.projects if p.get("id") != created_p["id"]]
                 self.projects.insert(0, created_p)
                 return created_p
         except Exception as e:
-            print("Supabase insert note:", e)
-
+            print("Supabase project insert error:", e)
 
         # In-memory save fallback
         self.projects.insert(0, new_project)
         return new_project
 
     def update_project(self, project_id, data):
+        valid_cols = {
+            "title", "slug", "category", "location", "plot_size", "built_up_area",
+            "duration_months", "budget_range", "client_name", "completion_date",
+            "description", "status", "is_featured", "sort_order", "lat", "lng", "map_url"
+        }
+        db_payload = {k: v for k, v in data.items() if k in valid_cols}
+        if "title" in db_payload and not db_payload.get("slug"):
+            db_payload["slug"] = slugify(db_payload["title"])
+
         # Try Supabase update first
         try:
             supabase = get_supabase_admin()
-            res = supabase.table("projects").update(data).eq("id", project_id).execute()
-            if res.data:
-                up_p = res.data[0]
-                for i, p in enumerate(self.projects):
-                    if p.get("id") == project_id:
-                        up_p["project_images"] = p.get("project_images", [])
-                        self.projects[i] = up_p
-                        break
-                return up_p
+            if db_payload:
+                res = supabase.table("projects").update(db_payload).eq("id", project_id).execute()
+                if res.data and len(res.data) > 0:
+                    up_p = res.data[0]
+                    for i, p in enumerate(self.projects):
+                        if p.get("id") == project_id:
+                            up_p["project_images"] = p.get("project_images", [])
+                            self.projects[i] = up_p
+                            break
+                    return up_p
         except Exception as e:
-            print("Supabase update note:", e)
+            print("Supabase project update error:", e)
 
         # In-memory update
         for p in self.projects:
@@ -335,8 +444,8 @@ class MemoryDataStore:
         try:
             supabase = get_supabase_admin()
             supabase.table("projects").delete().eq("id", project_id).execute()
-        except Exception:
-            pass
+        except Exception as e:
+            print("Supabase delete_project error:", e)
 
         self.projects = [p for p in self.projects if p.get("id") != project_id]
         return True
@@ -358,10 +467,10 @@ class MemoryDataStore:
                 "image_url": image_url,
                 "image_type": image_type
             }).execute()
-            if res.data:
+            if res.data and len(res.data) > 0:
                 new_img = res.data[0]
         except Exception as e:
-            print("Supabase image insert note:", e)
+            print("Supabase image insert error:", e)
 
         for p in self.projects:
             if p.get("id") == project_id:
@@ -376,8 +485,8 @@ class MemoryDataStore:
             supabase = get_supabase_admin()
             supabase.table("project_images").update({"image_type": "gallery"}).eq("project_id", project_id).eq("image_type", "cover").execute()
             supabase.table("project_images").update({"image_type": "cover"}).eq("id", image_id).execute()
-        except Exception:
-            pass
+        except Exception as e:
+            print("Supabase set_cover_image error:", e)
 
         for p in self.projects:
             if p.get("id") == project_id:
@@ -393,8 +502,8 @@ class MemoryDataStore:
         try:
             supabase = get_supabase_admin()
             supabase.table("project_images").delete().eq("id", image_id).execute()
-        except Exception:
-            pass
+        except Exception as e:
+            print("Supabase delete_project_image error:", e)
 
         for p in self.projects:
             if p.get("id") == project_id:
@@ -405,14 +514,14 @@ class MemoryDataStore:
     def get_testimonials(self, approved_only=True):
         try:
             supabase = get_supabase_admin()
-            query = supabase.table("testimonials").select("*, projects(title)")
+            query = supabase.table("testimonials").select("*")
             if approved_only:
                 query = query.eq("status", "approved")
             res = query.execute()
-            if res.data:
+            if res.data is not None:
                 return res.data
-        except Exception:
-            pass
+        except Exception as e:
+            print("Supabase get_testimonials error:", e)
 
         if approved_only:
             return [t for t in self.testimonials if t.get("status") == "approved"]
@@ -423,7 +532,7 @@ class MemoryDataStore:
             "client_name": data.get("client_name"),
             "rating": data.get("rating", 5),
             "quote": data.get("quote"),
-            "status": "pending"
+            "status": data.get("status", "pending")
         }
         if data.get("project_id"):
             db_payload["project_id"] = data.get("project_id")
@@ -431,7 +540,7 @@ class MemoryDataStore:
         try:
             supabase = get_supabase_admin()
             res = supabase.table("testimonials").insert(db_payload).execute()
-            if res.data:
+            if res.data and len(res.data) > 0:
                 created = res.data[0]
                 self.testimonials.insert(0, created)
                 return created
@@ -443,7 +552,7 @@ class MemoryDataStore:
             "client_name": data.get("client_name"),
             "rating": data.get("rating", 5),
             "quote": data.get("quote"),
-            "status": "pending",
+            "status": data.get("status", "pending"),
             "submitted_at": datetime.now(timezone.utc).isoformat()
         }
         if data.get("project_id"):
@@ -453,11 +562,20 @@ class MemoryDataStore:
         return fallback_t
 
     def update_testimonial(self, testimonial_id, data):
+        valid_cols = {"client_name", "rating", "quote", "status", "project_id"}
+        db_payload = {k: v for k, v in data.items() if k in valid_cols}
+
         try:
             supabase = get_supabase_admin()
-            res = supabase.table("testimonials").update(data).eq("id", testimonial_id).execute()
-            if res.data:
-                return res.data[0]
+            if db_payload:
+                res = supabase.table("testimonials").update(db_payload).eq("id", testimonial_id).execute()
+                if res.data and len(res.data) > 0:
+                    up_t = res.data[0]
+                    for i, t in enumerate(self.testimonials):
+                        if t.get("id") == testimonial_id:
+                            self.testimonials[i] = up_t
+                            break
+                    return up_t
         except Exception as e:
             print("Supabase update_testimonial error:", e)
 
@@ -471,7 +589,7 @@ class MemoryDataStore:
         try:
             supabase = get_supabase_admin()
             res = supabase.table("leads").select("*").order("created_at", desc=True).execute()
-            if res.data:
+            if res.data is not None:
                 return res.data
         except Exception as e:
             print("Supabase get_leads error:", e)
@@ -493,7 +611,7 @@ class MemoryDataStore:
         try:
             supabase = get_supabase_admin()
             res = supabase.table("leads").insert(db_payload).execute()
-            if res.data:
+            if res.data and len(res.data) > 0:
                 created = res.data[0]
                 self.leads.insert(0, created)
                 return created
@@ -509,11 +627,20 @@ class MemoryDataStore:
         return fallback_lead
 
     def update_lead(self, lead_id, data):
+        valid_cols = {"name", "phone", "email", "location", "project_type", "plot_size", "budget_range", "message", "status"}
+        db_payload = {k: v for k, v in data.items() if k in valid_cols}
+
         try:
             supabase = get_supabase_admin()
-            res = supabase.table("leads").update(data).eq("id", lead_id).execute()
-            if res.data:
-                return res.data[0]
+            if db_payload:
+                res = supabase.table("leads").update(db_payload).eq("id", lead_id).execute()
+                if res.data and len(res.data) > 0:
+                    up_l = res.data[0]
+                    for i, l in enumerate(self.leads):
+                        if l.get("id") == lead_id:
+                            self.leads[i] = up_l
+                            break
+                    return up_l
         except Exception as e:
             print("Supabase update_lead error:", e)
 
@@ -531,7 +658,7 @@ class MemoryDataStore:
             if published_only:
                 query = query.eq("status", "published")
             res = query.execute()
-            if res.data:
+            if res.data is not None:
                 return res.data
         except Exception as e:
             print("Supabase get_all_services error:", e)
@@ -544,7 +671,7 @@ class MemoryDataStore:
         try:
             supabase = get_supabase_admin()
             res = supabase.table("services").select("*").or_(f"id.eq.{identifier},slug.eq.{identifier}").execute()
-            if res.data:
+            if res.data and len(res.data) > 0:
                 return res.data[0]
         except Exception as e:
             print("Supabase get_service_by_id_or_slug error:", e)
@@ -556,8 +683,10 @@ class MemoryDataStore:
 
     def create_service(self, data):
         title = data.get("title", "New Construction Service")
+        new_id = str(uuid.uuid4())
         slug = data.get("slug") or slugify(title)
         db_payload = {
+            "id": new_id,
             "title": title,
             "slug": slug,
             "category": data.get("category", "residential"),
@@ -572,15 +701,15 @@ class MemoryDataStore:
         try:
             supabase = get_supabase_admin()
             res = supabase.table("services").insert(db_payload).execute()
-            if res.data:
+            if res.data and len(res.data) > 0:
                 created = res.data[0]
+                self.services = [s for s in self.services if s.get("id") != created["id"]]
                 self.services.insert(0, created)
                 return created
         except Exception as e:
             print("Supabase create_service insert error:", e)
 
         fallback_service = {
-            "id": str(uuid.uuid4()),
             **db_payload,
             "created_at": datetime.now(timezone.utc).isoformat()
         }
@@ -588,16 +717,27 @@ class MemoryDataStore:
         return fallback_service
 
     def update_service(self, service_id, data):
-        if "title" in data and not data.get("slug"):
-            data["slug"] = slugify(data["title"])
+        valid_cols = {
+            "title", "slug", "category", "description", "image_url",
+            "scope_range", "icon_name", "status", "steps"
+        }
+        db_payload = {k: v for k, v in data.items() if k in valid_cols}
+        if "title" in db_payload and not db_payload.get("slug"):
+            db_payload["slug"] = slugify(db_payload["title"])
 
         try:
             supabase = get_supabase_admin()
-            res = supabase.table("services").update(data).eq("id", service_id).execute()
-            if res.data:
-                return res.data[0]
-        except Exception:
-            pass
+            if db_payload:
+                res = supabase.table("services").update(db_payload).eq("id", service_id).execute()
+                if res.data and len(res.data) > 0:
+                    up_s = res.data[0]
+                    for i, s in enumerate(self.services):
+                        if s.get("id") == service_id:
+                            self.services[i] = up_s
+                            break
+                    return up_s
+        except Exception as e:
+            print("Supabase update_service error:", e)
 
         for s in self.services:
             if s.get("id") == service_id:
@@ -609,11 +749,10 @@ class MemoryDataStore:
         try:
             supabase = get_supabase_admin()
             supabase.table("services").delete().eq("id", service_id).execute()
-        except Exception:
-            pass
+        except Exception as e:
+            print("Supabase delete_service error:", e)
 
         self.services = [s for s in self.services if s.get("id") != service_id]
         return True
 
 data_store = MemoryDataStore()
-

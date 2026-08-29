@@ -25,6 +25,7 @@ create table if not exists projects (
   sort_order integer default 0,
   lat numeric,
   lng numeric,
+  map_url text,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
@@ -131,6 +132,21 @@ create table if not exists page_views (
   viewed_at timestamptz default now()
 );
 
+-- 12. SERVICES TABLE
+create table if not exists services (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  slug text unique not null,
+  category text not null check (category in ('residential','commercial','renovation','industrial')),
+  description text,
+  image_url text,
+  scope_range text,
+  icon_name text,
+  status text not null default 'published' check (status in ('draft','published')),
+  steps jsonb default '[]'::jsonb,
+  created_at timestamptz default now()
+);
+
 
 -- ==========================================================
 -- ROW LEVEL SECURITY (RLS) POLICIES
@@ -148,6 +164,7 @@ alter table project_updates enable row level security;
 alter table client_project_access enable row level security;
 alter table service_requests enable row level security;
 alter table page_views enable row level security;
+alter table services enable row level security;
 
 -- Helper function to check if current user has admin role
 create or replace function public.is_admin()
@@ -257,3 +274,10 @@ create policy "Admin service_requests update" on service_requests for update usi
 -- PAGE VIEWS POLICIES
 create policy "Public page_views insert" on page_views for insert with check (true);
 create policy "Admin page_views select" on page_views for select using (is_admin());
+
+-- SERVICES POLICIES
+create policy "Public services select" on services for select using (status = 'published' or is_admin());
+create policy "Admin services insert" on services for insert with check (is_admin());
+create policy "Admin services update" on services for update using (is_admin());
+create policy "Admin services delete" on services for delete using (is_admin());
+

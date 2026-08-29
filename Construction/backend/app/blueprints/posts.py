@@ -8,9 +8,10 @@ def list_posts():
     try:
         supabase = get_supabase_admin()
         res = supabase.table("posts").select("*").eq("status", "published").order("published_at", desc=True).execute()
-        return jsonify({"posts": res.data}), 200
+        return jsonify({"posts": res.data or []}), 200
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        print("Posts fetch note:", e)
+        return jsonify({"posts": []}), 200
 
 @posts_bp.route("/<slug>", methods=["GET"])
 def get_post_by_slug(slug):

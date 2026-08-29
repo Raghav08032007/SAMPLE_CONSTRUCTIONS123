@@ -97,19 +97,11 @@ def admin_get_project(project_id):
         return jsonify({"error": "Project not found"}), 404
     return jsonify(project), 200
 
-# 4. UPDATE PROJECT (ENFORCE NO ZERO-IMAGE PUBLISHING)
+# 4. UPDATE PROJECT
 @admin_bp.route("/projects/<project_id>", methods=["PUT"])
 @admin_required
 def admin_update_project(project_id):
     data = request.get_json() or {}
-    project = data_store.get_project_by_id_or_slug(project_id, is_slug=False)
-
-    # Enforce Rule: Can't publish a project with 0 images
-    if data.get("status") == "published":
-        imgs = project.get("project_images", []) if project else []
-        if len(imgs) == 0:
-            return jsonify({"error": "Cannot publish a project with zero images. Please upload at least one photo or add an image URL first."}), 400
-
     updated = data_store.update_project(project_id, data)
     return jsonify(updated), 200
 

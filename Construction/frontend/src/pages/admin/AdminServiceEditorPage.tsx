@@ -160,7 +160,7 @@ export default function AdminServiceEditorPage() {
       description,
       scope_range: scopeRange,
       icon_name: iconName,
-      image_url: imageUrl || 'https://images.unsplash.com/photo-1541888946425-d0fbb186a5b7?auto=format&fit=crop&w=1200&q=80',
+      image_url: imageUrl || '',
       status,
       steps,
     };
@@ -277,7 +277,7 @@ export default function AdminServiceEditorPage() {
 
         {/* Cover Photo Upload */}
         <div className="bg-white p-6 rounded-architectural border border-neutral-concrete shadow-warm space-y-4">
-          <h2 className="text-lg font-serif font-bold text-neutral-charcoal border-b border-neutral-concrete pb-3">Service Cover Photo</h2>
+          <h2 className="text-lg font-serif font-bold text-neutral-charcoal border-b border-neutral-concrete pb-3">Service Cover Photo <span className="text-xs font-sans font-normal text-neutral-500 bg-neutral-100 border border-neutral-200 px-2 py-0.5 rounded ml-2">(Optional)</span></h2>
 
           <div className="space-y-3">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">

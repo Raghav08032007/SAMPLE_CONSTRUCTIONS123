@@ -9,9 +9,10 @@
 delete from project_images;
 delete from testimonials;
 delete from projects;
+delete from services;
 
 -- 1. SEED PROJECTS
-insert into projects (id, title, slug, category, location, plot_size, built_up_area, duration_months, budget_range, client_name, completion_date, description, status, is_featured, sort_order, lat, lng)
+insert into projects (id, title, slug, category, location, plot_size, built_up_area, duration_months, budget_range, client_name, completion_date, description, status, is_featured, sort_order, lat, lng, map_url)
 values
 (
   'a1b2c3d4-0001-4000-8000-000000000001',
@@ -30,7 +31,8 @@ values
   true,
   1,
   13.0878,
-  80.2170
+  80.2170,
+  'https://maps.google.com/maps?q=13.0878,80.2170&z=15&output=embed'
 ),
 (
   'a1b2c3d4-0002-4000-8000-000000000002',
@@ -49,7 +51,8 @@ values
   true,
   2,
   12.9716,
-  80.2452
+  80.2452,
+  'https://maps.google.com/maps?q=12.9716,80.2452&z=15&output=embed'
 ),
 (
   'a1b2c3d4-0003-4000-8000-000000000003',
@@ -68,7 +71,8 @@ values
   true,
   3,
   13.0339,
-  80.2696
+  80.2696,
+  'https://maps.google.com/maps?q=13.0339,80.2696&z=15&output=embed'
 ),
 (
   'a1b2c3d4-0004-4000-8000-000000000004',
@@ -87,7 +91,8 @@ values
   false,
   4,
   12.8920,
-  80.2541
+  80.2541,
+  'https://maps.google.com/maps?q=12.8920,80.2541&z=15&output=embed'
 ),
 (
   'a1b2c3d4-0005-4000-8000-000000000005',
@@ -106,7 +111,8 @@ values
   false,
   5,
   12.9815,
-  80.2180
+  80.2180,
+  'https://maps.google.com/maps?q=12.9815,80.2180&z=15&output=embed'
 ),
 (
   'a1b2c3d4-0006-4000-8000-000000000006',
@@ -125,7 +131,8 @@ values
   false,
   6,
   13.0627,
-  80.2437
+  80.2437,
+  'https://maps.google.com/maps?q=13.0627,80.2437&z=15&output=embed'
 );
 
 -- 2. SEED PROJECT IMAGES (Cover, Gallery, Before, After)
@@ -195,3 +202,56 @@ values
   'The urban loft renovation surpassed our expectations. Their interior design recommendation and execution speed were commendable!',
   'approved'
 );
+
+-- 4. SEED SERVICES
+insert into services (id, title, slug, category, description, image_url, scope_range, icon_name, status, steps)
+values
+(
+  'b1b2c3d4-0001-4000-8000-000000000001',
+  'Custom Residential Villas',
+  'custom-residential-villas',
+  'residential',
+  'Bespoke luxury residential homes engineered for passive cooling, modern spatial aesthetics, and multigenerational durability.',
+  'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
+  '₹1.5Cr – ₹3.5Cr',
+  'Home',
+  'published',
+  '[{"step":"01","title":"Architectural Consultation","desc":"Site evaluation, sun-path analysis, and 3D floor plan layout drafting."},{"step":"02","title":"Structural Engineering","desc":"Soil testing, foundation load calculations, and RCC steel optimization."},{"step":"03","title":"Turnkey Execution","desc":"Masons, electricians, and interior artisans executing under strict supervision."},{"step":"04","title":"Key Handover & Warranty","desc":"Final quality inspection and 10-year structural warranty certificate delivery."}]'::jsonb
+),
+(
+  'b1b2c3d4-0002-4000-8000-000000000002',
+  'Commercial & Retail Hubs',
+  'commercial-retail-hubs',
+  'commercial',
+  'High-density commercial office spaces, retail pavilions, and IT facilities compliant with local municipal codes and green building standards.',
+  'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+  '₹5.0Cr – ₹15.0Cr',
+  'Building2',
+  'published',
+  '[{"step":"01","title":"Zoning & Master Plan","desc":"Commercial FAR compliance, parking ratio calculation, and fire safety layout."},{"step":"02","title":"Glass Facade & Steelwork","desc":"Structural glazing, curtain wall installation, and heavy load floor slabs."},{"step":"03","title":"MEP Integration","desc":"HVAC ducting, high-voltage electrical panels, and fire suppression systems."},{"step":"04","title":"Occupancy Certification","desc":"Handling all municipal approvals and handing over lease-ready office floors."}]'::jsonb
+),
+(
+  'b1b2c3d4-0003-4000-8000-000000000003',
+  'Structural Renovations & Restoration',
+  'structural-renovations-restoration',
+  'renovation',
+  'Transforming legacy ancestral homes and outdated structures into sun-filled modern architectural living spaces.',
+  'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80',
+  '₹40L – ₹1.2Cr',
+  'Hammer',
+  'published',
+  '[{"step":"01","title":"Structural Audit","desc":"Ultrasonic crack testing and load-bearing column integrity check."},{"step":"02","title":"Retrofitting & Strengthening","desc":"Micro-concrete jacketing and steel beam insertion for wall removal."},{"step":"03","title":"Modern Fitout","desc":"Replacing old plumbing/wiring with modern concealed fixtures."},{"step":"04","title":"Interior Makeover","desc":"Architectural finishes, tile replacement, and custom woodworking."}]'::jsonb
+),
+(
+  'b1b2c3d4-0004-4000-8000-000000000004',
+  'Industrial Steel Warehouses & PEB Logistics',
+  'industrial-steel-warehouses-peb-logistics',
+  'industrial',
+  'Heavy-duty pre-engineered steel buildings (PEB), wide-span logistical warehouses, cold storage facilities, and high-load industrial epoxy flooring.',
+  'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80',
+  '₹2.5Cr – ₹8.0Cr',
+  'Factory',
+  'published',
+  '[{"step":"01","title":"PEB Structural Calculation","desc":"Land load analysis, clear-span steel frame engineering, and seismic bracing."},{"step":"02","title":"Foundation & Bolt Alignment","desc":"Heavy pile foundations, anchor bolt setting, and high-strength concrete curing."},{"step":"03","title":"Steel Erection & Cladding","desc":"Crane-assisted portal frame erection, insulated sandwich panels, and roof sheeting."},{"step":"04","title":"Flooring & Commissioning","desc":"Laser-screed FM2 concrete floor slab casting and final occupancy sign-off."}]'::jsonb
+);
+

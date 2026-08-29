@@ -127,10 +127,20 @@ export default function ProjectDetailPage() {
       </div>
 
       {/* Main Lightbox Image Gallery */}
-      {galleryImages.length > 0 && (
+      {galleryImages.length > 0 ? (
         <section className="space-y-4">
           <ImageGallery images={galleryImages} layout="grid" />
         </section>
+      ) : (
+        <div className="p-10 bg-neutral-sand/80 rounded-architectural border border-neutral-concrete text-center space-y-3 shadow-warm-sm">
+          <div className="w-12 h-12 bg-primary-100 text-primary-600 rounded-full flex items-center justify-center mx-auto">
+            <Compass className="w-6 h-6" />
+          </div>
+          <h3 className="font-serif font-bold text-xl text-neutral-charcoal">{project.title}</h3>
+          <p className="text-xs text-neutral-500 max-w-lg mx-auto">
+            Architectural specifications, GPS location map pin, and execution details are documented below.
+          </p>
+        </div>
       )}
 
       {/* Before / After Slider Section (Only rendered if before & after images exist) */}

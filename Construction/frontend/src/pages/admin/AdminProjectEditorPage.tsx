@@ -198,12 +198,6 @@ export default function AdminProjectEditorPage() {
     setServerError(null);
     setSuccessMessage(null);
 
-    // Enforce Rule: Block publish if zero images exist
-    if (data.status === 'published' && images.length === 0) {
-      setServerError('Cannot publish a project with 0 images. Please upload at least one photo or add an image URL below first.');
-      return;
-    }
-
     try {
       if (isNew && !projectId) {
         const res = await apiClient.post('/admin/projects', data);
@@ -268,10 +262,6 @@ export default function AdminProjectEditorPage() {
     }
 
     try {
-      const res = await apiClient.put(`/admin/projects/${projectId}`, {
-        // Add image via direct project_images insert
-      });
-      // Directly call database insert or helper
       const imgType = images.length === 0 ? 'cover' : 'gallery';
       const imgRes = await apiClient.post(`/admin/projects/${projectId}/images`, {
         image_url: imageUrlInput.trim(),
@@ -614,9 +604,9 @@ export default function AdminProjectEditorPage() {
       {projectId ? (
         <div className="p-8 bg-white rounded-architectural border border-neutral-concrete shadow-warm space-y-6">
           <div>
-            <h2 className="text-2xl font-serif font-bold text-neutral-charcoal">Project Photo Gallery</h2>
+            <h2 className="text-2xl font-serif font-bold text-neutral-charcoal">Project Photo Gallery <span className="text-xs font-sans font-normal text-neutral-500 bg-neutral-100 border border-neutral-200 px-2 py-0.5 rounded ml-2">(Optional)</span></h2>
             <p className="text-xs text-neutral-500">
-              Upload local photos or paste image URLs below. Assign Cover, Before, and After badges for public rendering.
+              Photo uploads are 100% optional. Projects can be published with or without images. If uploading, assign Cover, Before, and After badges for public rendering.
             </p>
           </div>
 
@@ -735,9 +725,9 @@ export default function AdminProjectEditorPage() {
         </div>
       ) : (
         <div className="p-8 bg-white border border-dashed border-neutral-concrete rounded-architectural text-center space-y-2">
-          <p className="text-sm font-semibold text-neutral-charcoal">Photo Gallery Disabled</p>
+          <p className="text-sm font-semibold text-neutral-charcoal">Photo Gallery <span className="text-xs text-neutral-400 font-normal">(Optional)</span></p>
           <p className="text-xs text-neutral-500">
-            Click <strong className="text-primary-600">Save Draft</strong> above first to generate a project ID and unlock photo uploads.
+            Click <strong className="text-primary-600">Save Draft</strong> or <strong className="text-primary-600">Publish Project</strong> above. Images are completely optional and projects can be published without photos!
           </p>
         </div>
       )}
