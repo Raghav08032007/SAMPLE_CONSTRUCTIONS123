@@ -1,0 +1,316 @@
+{
+  "projects": [
+    {
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "title": "The Terracotta Villa",
+      "slug": "the-terracotta-villa",
+      "category": "residential",
+      "location": "Anna Nagar, Chennai",
+      "plot_size": 2400,
+      "built_up_area": 3800,
+      "duration_months": 14,
+      "budget_range": "₹1.5Cr – ₹2.0Cr",
+      "description": "A modern contemporary luxury residence incorporating traditional terracotta jali work, passive climate cooling, double-height living room spaces, and an open sky courtyard.",
+      "status": "published",
+      "is_featured": true,
+      "sort_order": 1,
+      "lat": 13.0878,
+      "lng": 80.217,
+      "map_url": "https://maps.google.com/maps?q=13.0878,80.2170&z=15&output=embed",
+      "project_images": [
+        {
+          "id": "img-1",
+          "project_id": "a1b2c3d4-0001-4000-8000-000000000001",
+          "image_url": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+          "image_type": "cover",
+          "sort_order": 1
+        },
+        {
+          "id": "img-2",
+          "project_id": "a1b2c3d4-0001-4000-8000-000000000001",
+          "image_url": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80",
+          "image_type": "gallery",
+          "sort_order": 2
+        },
+        {
+          "id": "img-3",
+          "project_id": "a1b2c3d4-0001-4000-8000-000000000001",
+          "image_url": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80",
+          "image_type": "gallery",
+          "sort_order": 3
+        }
+      ],
+      "image_count": 3
+    },
+    {
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "title": "Apex IT Innovation Hub",
+      "slug": "apex-it-innovation-hub",
+      "category": "commercial",
+      "location": "OMR Tech Corridor, Chennai",
+      "plot_size": 10000,
+      "built_up_area": 24000,
+      "duration_months": 18,
+      "budget_range": "₹8.0Cr – ₹10.0Cr",
+      "description": "State-of-the-art commercial office facility with glass facade architecture, solar roof arrays, smart building management system, and collaborative work lounges.",
+      "status": "published",
+      "is_featured": true,
+      "sort_order": 2,
+      "lat": 12.9716,
+      "lng": 80.2452,
+      "map_url": "https://maps.google.com/maps?q=12.9716,80.2452&z=15&output=embed",
+      "project_images": [
+        {
+          "id": "img-4",
+          "project_id": "a1b2c3d4-0002-4000-8000-000000000002",
+          "image_url": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
+          "image_type": "cover",
+          "sort_order": 1
+        }
+      ],
+      "image_count": 1
+    },
+    {
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "title": "Heritage Bungalow Restoration",
+      "slug": "heritage-bungalow-restoration",
+      "category": "renovation",
+      "location": "Mylapore, Chennai",
+      "plot_size": 3200,
+      "built_up_area": 3500,
+      "duration_months": 8,
+      "budget_range": "₹60L – ₹80L",
+      "description": "Complete structural retrofitting and modern architectural makeover of a 60-year-old traditional home, transforming dark rooms into sun-drenched minimalist spaces while preserving original teak beams.",
+      "status": "published",
+      "is_featured": true,
+      "sort_order": 3,
+      "lat": 13.0339,
+      "lng": 80.2696,
+      "map_url": "https://maps.google.com/maps?q=13.0339,80.2696&z=15&output=embed",
+      "project_images": [
+        {
+          "id": "img-5",
+          "project_id": "a1b2c3d4-0003-4000-8000-000000000003",
+          "image_url": "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=80",
+          "image_type": "cover",
+          "sort_order": 1
+        },
+        {
+          "id": "img-6",
+          "project_id": "a1b2c3d4-0003-4000-8000-000000000003",
+          "image_url": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80",
+          "image_type": "before",
+          "sort_order": 2
+        },
+        {
+          "id": "img-7",
+          "project_id": "a1b2c3d4-0003-4000-8000-000000000003",
+          "image_url": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+          "image_type": "after",
+          "sort_order": 3
+        }
+      ],
+      "image_count": 3
+    }
+  ],
+  "testimonials": [
+    {
+      "id": "t-1",
+      "client_name": "Rajesh V.",
+      "rating": 5,
+      "quote": "SRM Homes turned our dream villa into reality. Their attention to terracotta architectural details and structural precision was world class. Completed right on schedule!",
+      "status": "approved",
+      "submitted_at": "2026-08-15T10:00:00Z"
+    },
+    {
+      "id": "t-2",
+      "client_name": "Sundaram Iyer",
+      "rating": 5,
+      "quote": "Restoring a 60-year ancestral property seemed daunting, but SRM Homes managed the structural reinforcement flawlessly while keeping our heritage essence intact.",
+      "status": "approved",
+      "submitted_at": "2026-08-10T14:30:00Z"
+    }
+  ],
+  "leads": [
+    {
+      "id": "lead-1",
+      "name": "Ramesh Kumar",
+      "phone": "9876543210",
+      "email": "ramesh@example.com",
+      "location": "Anna Nagar, Chennai",
+      "project_type": "residential",
+      "plot_size": 2400,
+      "budget_range": "₹1.5Cr – ₹2.0Cr",
+      "status": "new",
+      "created_at": "2026-08-20T12:00:00Z"
+    }
+  ],
+  "services": [
+    {
+      "id": "3fddbc67-93f0-4b48-9e03-585b2e9d04c6",
+      "title": "tiles",
+      "slug": "tiles",
+      "category": "residential",
+      "description": "nice",
+      "image_url": "https://th.bing.com/th/id/OIP.5f5Z2YK9pEtMmUPmBPdRxwHaHa?w=191&h=191&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
+      "scope_range": "₹1.5Cr – ₹3.5Cr",
+      "icon_name": "Home",
+      "status": "published",
+      "steps": [
+        {
+          "step": "01",
+          "title": "Consultation & Site Survey",
+          "desc": "Site evaluation, zoning verification, and initial layout drafting."
+        },
+        {
+          "step": "02",
+          "title": "Engineering & 3D Design",
+          "desc": "Detailed architectural drawings, structural calculations, and 3D modeling."
+        },
+        {
+          "step": "03",
+          "title": "On-Site Execution",
+          "desc": "Civil construction, material procurement, and quality control supervision."
+        },
+        {
+          "step": "04",
+          "title": "Handover & Certification",
+          "desc": "Final inspection, occupancy approval, and structural warranty delivery."
+        }
+      ],
+      "created_at": "2026-08-29T07:55:52.272970+00:00"
+    },
+    {
+      "id": "srv-001",
+      "title": "Custom Residential Villas",
+      "slug": "custom-residential-villas",
+      "category": "residential",
+      "description": "Bespoke luxury residential homes engineered for passive cooling, modern spatial aesthetics, and multigenerational durability.",
+      "image_url": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+      "scope_range": "₹1.5Cr – ₹3.5Cr",
+      "icon_name": "Home",
+      "status": "published",
+      "steps": [
+        {
+          "step": "01",
+          "title": "Architectural Consultation",
+          "desc": "Site evaluation, sun-path analysis, and 3D floor plan layout drafting."
+        },
+        {
+          "step": "02",
+          "title": "Structural Engineering",
+          "desc": "Soil testing, foundation load calculations, and RCC steel optimization."
+        },
+        {
+          "step": "03",
+          "title": "Turnkey Execution",
+          "desc": "Masons, electricians, and interior artisans executing under strict supervision."
+        },
+        {
+          "step": "04",
+          "title": "Key Handover & Warranty",
+          "desc": "Final quality inspection and 10-year structural warranty certificate delivery."
+        }
+      ]
+    },
+    {
+      "id": "srv-002",
+      "title": "Commercial & Retail Hubs",
+      "slug": "commercial-retail-hubs",
+      "category": "commercial",
+      "description": "High-density commercial office spaces, retail pavilions, and IT facilities compliant with local municipal codes and green building standards.",
+      "image_url": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
+      "scope_range": "₹5.0Cr – ₹15.0Cr",
+      "icon_name": "Building2",
+      "status": "published",
+      "steps": [
+        {
+          "step": "01",
+          "title": "Zoning & Master Plan",
+          "desc": "Commercial FAR compliance, parking ratio calculation, and fire safety layout."
+        },
+        {
+          "step": "02",
+          "title": "Glass Facade & Steelwork",
+          "desc": "Structural glazing, curtain wall installation, and heavy load floor slabs."
+        },
+        {
+          "step": "03",
+          "title": "MEP Integration",
+          "desc": "HVAC ducting, high-voltage electrical panels, and fire suppression systems."
+        },
+        {
+          "step": "04",
+          "title": "Occupancy Certification",
+          "desc": "Handling all municipal approvals and handing over lease-ready office floors."
+        }
+      ]
+    },
+    {
+      "id": "srv-003",
+      "title": "Structural Renovations & Restoration",
+      "slug": "structural-renovations-restoration",
+      "category": "renovation",
+      "description": "Transforming legacy ancestral homes and outdated structures into sun-filled modern architectural living spaces.",
+      "image_url": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80",
+      "scope_range": "₹40L – ₹1.2Cr",
+      "icon_name": "Hammer",
+      "status": "published",
+      "steps": [
+        {
+          "step": "01",
+          "title": "Structural Audit",
+          "desc": "Ultrasonic crack testing and load-bearing column integrity check."
+        },
+        {
+          "step": "02",
+          "title": "Retrofitting & Strengthening",
+          "desc": "Micro-concrete jacketing and steel beam insertion for wall removal."
+        },
+        {
+          "step": "03",
+          "title": "Modern Fitout",
+          "desc": "Replacing old plumbing/wiring with modern concealed fixtures."
+        },
+        {
+          "step": "04",
+          "title": "Interior Makeover",
+          "desc": "Architectural finishes, tile replacement, and custom woodworking."
+        }
+      ]
+    },
+    {
+      "id": "srv-004",
+      "title": "Industrial Steel Warehouses & PEB Logistics",
+      "slug": "industrial-steel-warehouses-peb-logistics",
+      "category": "industrial",
+      "description": "Heavy-duty pre-engineered steel buildings (PEB), wide-span logistical warehouses, cold storage facilities, and high-load industrial epoxy flooring.",
+      "image_url": "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80",
+      "scope_range": "₹2.5Cr – ₹8.0Cr",
+      "icon_name": "Factory",
+      "status": "published",
+      "steps": [
+        {
+          "step": "01",
+          "title": "PEB Structural Calculation",
+          "desc": "Land load analysis, clear-span steel frame engineering, and seismic bracing."
+        },
+        {
+          "step": "02",
+          "title": "Foundation & Bolt Alignment",
+          "desc": "Heavy pile foundations, anchor bolt setting, and high-strength concrete curing."
+        },
+        {
+          "step": "03",
+          "title": "Steel Erection & Cladding",
+          "desc": "Crane-assisted portal frame erection, insulated sandwich panels, and roof sheeting."
+        },
+        {
+          "step": "04",
+          "title": "Flooring & Commissioning",
+          "desc": "Laser-screed FM2 concrete floor slab casting and final occupancy sign-off."
+        }
+      ]
+    }
+  ]
+}
