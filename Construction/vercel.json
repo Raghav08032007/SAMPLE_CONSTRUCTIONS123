@@ -4,6 +4,20 @@
   "buildCommand": "cd frontend && npm run build",
   "outputDirectory": "frontend/dist",
   "framework": "vite",
+  "env": {
+    "SUPABASE_URL": "https://ketsdmnghrzdjubeibvm.supabase.co",
+    "SUPABASE_SERVICE_ROLE_KEY": "sb_secret_39C5f8471Nl3BHkW_HUXgg_Tx5R8vDZ0",
+    "JWT_SECRET": "srm_homes_jwt_secret_key_2026_super_secure",
+    "FLASK_ENV": "production",
+    "CORS_ORIGINS": "*"
+  },
+  "build": {
+    "env": {
+      "VITE_SUPABASE_URL": "https://ketsdmnghrzdjubeibvm.supabase.co",
+      "VITE_SUPABASE_ANON_KEY": "sb_publishable_5-z84UW07pfnolcLglB82w_wknc_aSy",
+      "VITE_API_BASE_URL": "/api"
+    }
+  },
   "rewrites": [
     {
       "source": "/api/(.*)",

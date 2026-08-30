@@ -18,7 +18,7 @@ export const apiClient = axios.create({
 apiClient.interceptors.request.use(
   async (config) => {
     try {
-      const localToken = localStorage.getItem('admin_token');
+      const localToken = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
       if (localToken) {
         config.headers.Authorization = `Bearer ${localToken}`;
         return config;

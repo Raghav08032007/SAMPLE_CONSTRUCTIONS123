@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { apiClient } from '../lib/api';
-import { Calendar, ArrowRight, BookOpen } from 'lucide-react';
+import { Calendar, ArrowRight } from 'lucide-react';
 
 interface BlogPost {
   id: string;
@@ -40,15 +39,7 @@ const mockPosts: BlogPost[] = [
 ];
 
 export default function BlogPage() {
-  const [posts, setPosts] = useState<BlogPost[]>(mockPosts);
-
-  useEffect(() => {
-    apiClient.get('/posts').then((res) => {
-      if (res.data.posts && res.data.posts.length > 0) {
-        setPosts(res.data.posts);
-      }
-    }).catch(() => {});
-  }, []);
+  const posts = mockPosts;
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-12 space-y-12">

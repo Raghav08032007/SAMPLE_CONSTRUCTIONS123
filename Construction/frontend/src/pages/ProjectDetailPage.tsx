@@ -1,34 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { apiClient } from '../lib/api';
+import { getProjectBySlug, Project } from '../lib/supabase-api';
 import { ImageGallery, GalleryImage } from '../components/motion/ImageGallery';
 import { BeforeAfterSlider } from '../components/motion/BeforeAfterSlider';
 import { ScrollReveal } from '../components/motion/ScrollReveal';
 import { MapPin, Calendar, Clock, Maximize, DollarSign, ArrowLeft, Star, Quote, ExternalLink, Navigation, Compass } from 'lucide-react';
 
-interface ProjectDetail {
-  id: string;
-  title: string;
-  slug: string;
-  category: string;
-  location: string;
-  lat?: number;
-  lng?: number;
-  map_url?: string;
-  plot_size: number;
-  built_up_area: number;
-  duration_months: number;
-  budget_range: string;
-  completion_date: string;
-  description: string;
-  project_images?: { id: string; image_url: string; image_type: string; is_cover?: boolean }[];
-  testimonial?: { client_name: string; rating: number; quote: string };
-  similar_projects?: { id: string; title: string; slug: string; category: string; location: string; project_images?: { image_url: string }[] }[];
-}
-
 export default function ProjectDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const [project, setProject] = useState<ProjectDetail | null>(null);
+  const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
   const [error404, setError404] = useState(false);
 
@@ -38,12 +18,14 @@ export default function ProjectDetailPage() {
       setLoading(true);
       setError404(false);
       try {
-        const res = await apiClient.get(`/projects/${slug}`);
-        setProject(res.data);
-      } catch (err: any) {
-        if (err.response?.status === 404) {
+        const data = await getProjectBySlug(slug);
+        if (data) {
+          setProject(data);
+        } else {
           setError404(true);
         }
+      } catch (err: any) {
+        setError404(true);
       } finally {
         setLoading(false);
       }
@@ -166,7 +148,7 @@ export default function ProjectDetailPage() {
         <SpecCard icon={<Maximize className="w-5 h-5 text-primary-500" />} label="Built-Up Area" value={`${project.built_up_area} sq ft`} />
         <SpecCard icon={<Maximize className="w-5 h-5 text-primary-500" />} label="Plot Size" value={`${project.plot_size || 'N/A'} sq ft`} />
         <SpecCard icon={<Clock className="w-5 h-5 text-primary-500" />} label="Duration" value={`${project.duration_months} Months`} />
-        <SpecCard icon={<DollarSign className="w-5 h-5 text-primary-500" />} label="Budget Range" value={project.budget_range} />
+        <SpecCard icon={<DollarSign className="w-5 h-5 text-primary-500" />} label="Budget Range" value={project.budget_range || 'N/A'} />
       </section>
 
       {/* Description */}
@@ -220,32 +202,12 @@ export default function ProjectDetailPage() {
         </section>
       </ScrollReveal>
 
-
-
-      {/* Linked Testimonial Pull-Quote */}
-      {project.testimonial && (
-        <section className="p-8 bg-primary-50 rounded-architectural border border-primary-200 shadow-warm space-y-4">
-          <Quote className="w-10 h-10 text-primary-400 opacity-60" />
-          <p className="text-lg font-serif italic text-neutral-800">
-            "{project.testimonial.quote}"
-          </p>
-          <div className="flex items-center justify-between text-xs font-semibold text-neutral-600">
-            <span>— {project.testimonial.client_name}</span>
-            <div className="flex text-amber-500">
-              {[...Array(project.testimonial.rating)].map((_, i) => (
-                <Star key={i} className="w-4 h-4 fill-current" />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
       {/* Similar Projects */}
       {project.similar_projects && project.similar_projects.length > 0 && (
         <section className="space-y-6 border-t border-neutral-concrete pt-10">
           <h2 className="text-2xl font-serif font-bold text-neutral-charcoal">Similar Projects</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            {project.similar_projects.map((sim) => {
+            {project.similar_projects.map((sim: any) => {
               const cover = sim.project_images?.[0]?.image_url || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80';
               return (
                 <Link

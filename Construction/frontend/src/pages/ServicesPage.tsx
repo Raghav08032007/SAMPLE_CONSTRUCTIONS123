@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { apiClient } from '../lib/api';
+import { getAllServices, Service } from '../lib/supabase-api';
 import { ScrollRevealGroup, ScrollReveal } from '../components/motion/ScrollReveal';
 import { Home, Building2, Hammer, Compass, ShieldCheck, CheckCircle2, ArrowRight, Layers } from 'lucide-react';
 
-const defaultServicesData = [
+const defaultServicesData: Service[] = [
   {
     id: 'srv-001',
     slug: 'residential-villas',
@@ -13,13 +13,14 @@ const defaultServicesData = [
     description: 'Bespoke luxury residential homes engineered for passive cooling, modern spatial aesthetics, and multigenerational durability.',
     image_url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
     scope_range: '₹1.5Cr – ₹3.5Cr',
+    status: 'published',
     steps: [
       { step: '01', title: 'Architectural Consultation', desc: 'Site evaluation, sun-path analysis, and 3D floor plan layout drafting.' },
       { step: '02', title: 'Structural Engineering', desc: 'Soil testing, foundation load calculations, and RCC steel optimization.' },
       { step: '03', title: 'Turnkey Execution', desc: 'Masons, electricians, and interior artisans executing under strict supervision.' },
       { step: '04', title: 'Key Handover & Warranty', desc: 'Final quality inspection and 10-year structural warranty certificate delivery.' },
     ],
-  },
+  } as Service,
   {
     id: 'srv-002',
     slug: 'commercial-complexes',
@@ -28,13 +29,14 @@ const defaultServicesData = [
     description: 'High-density commercial office spaces, retail pavilions, and IT facilities compliant with local municipal codes and green building standards.',
     image_url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
     scope_range: '₹5.0Cr – ₹15.0Cr',
+    status: 'published',
     steps: [
       { step: '01', title: 'Zoning & Master Plan', desc: 'Commercial FAR compliance, parking ratio calculation, and fire safety layout.' },
       { step: '02', title: 'Glass Facade & Steelwork', desc: 'Structural glazing, curtain wall installation, and heavy load floor slabs.' },
       { step: '03', title: 'MEP Integration', desc: 'HVAC ducting, high-voltage electrical panels, and fire suppression systems.' },
       { step: '04', title: 'Occupancy Certification', desc: 'Handling all municipal approvals and handing over lease-ready office floors.' },
     ],
-  },
+  } as Service,
   {
     id: 'srv-003',
     slug: 'renovations-restoration',
@@ -43,25 +45,27 @@ const defaultServicesData = [
     description: 'Transforming legacy ancestral homes and outdated structures into sun-filled modern architectural living spaces.',
     image_url: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80',
     scope_range: '₹40L – ₹1.2Cr',
+    status: 'published',
     steps: [
       { step: '01', title: 'Structural Audit', desc: 'Ultrasonic crack testing and load-bearing column integrity check.' },
       { step: '02', title: 'Retrofitting & Strengthening', desc: 'Micro-concrete jacketing and steel beam insertion for wall removal.' },
       { step: '03', title: 'Modern Fitout', desc: 'Replacing old plumbing/wiring with modern concealed fixtures.' },
       { step: '04', title: 'Interior Makeover', desc: 'Architectural finishes, tile replacement, and custom woodworking.' },
     ],
-  },
+  } as Service,
 ];
 
 export default function ServicesPage() {
   const { serviceSlug } = useParams<{ serviceSlug?: string }>();
-  const [services, setServices] = useState<any[]>(defaultServicesData);
+  const [services, setServices] = useState<Service[]>(defaultServicesData);
 
   useEffect(() => {
     async function fetchServices() {
       try {
-        const res = await apiClient.get('/services');
-        if (res.data?.services && res.data.services.length > 0) {
-          setServices(res.data.services);
+        const res = await getAllServices();
+        const published = res.filter(s => s.status === 'published');
+        if (published.length > 0) {
+          setServices(published);
         }
       } catch (err) {
         console.error('Error fetching public services:', err);
@@ -92,7 +96,7 @@ export default function ServicesPage() {
             className={`px-5 py-3 rounded-architectural text-xs font-bold uppercase tracking-wider flex items-center space-x-2 transition-all ${
               activeService.slug === s.slug || activeService.id === s.id
                 ? 'bg-primary-500 text-white shadow-warm'
-                : 'bg-white text-neutral-700 border border-neutral-concrete hover:bg-neutral-sand'
+                : 'bg-white text-neutral-600 hover:bg-neutral-100 border border-neutral-concrete'
             }`}
           >
             <span>{s.title}</span>
@@ -174,4 +178,3 @@ export default function ServicesPage() {
     </div>
   );
 }
-

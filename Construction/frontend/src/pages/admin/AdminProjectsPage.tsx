@@ -1,24 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { apiClient } from '../../lib/api';
+import { getAdminProjects, updateProject, deleteProject, Project } from '../../lib/supabase-api';
 import { Plus, Search, Edit3, Trash2, Eye, AlertTriangle } from 'lucide-react';
 
-interface ProjectAdminItem {
-  id: string;
-  title: string;
-  slug: string;
-  category: string;
-  location: string;
-  status: string;
-  image_count: number;
-  created_at: string;
-}
-
 export default function AdminProjectsPage() {
-  const [projects, setProjects] = useState<ProjectAdminItem[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [deleteTarget, setDeleteTarget] = useState<ProjectAdminItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Project | null>(null);
 
   useEffect(() => {
     fetchProjects();
@@ -27,8 +16,8 @@ export default function AdminProjectsPage() {
   const fetchProjects = async () => {
     setLoading(true);
     try {
-      const res = await apiClient.get('/admin/projects');
-      setProjects(res.data.projects || []);
+      const data = await getAdminProjects();
+      setProjects(data);
     } catch (err) {
       console.error('Error fetching admin projects:', err);
     } finally {
@@ -36,37 +25,37 @@ export default function AdminProjectsPage() {
     }
   };
 
-  const handleToggleStatus = async (proj: ProjectAdminItem) => {
+  const handleToggleStatus = async (proj: Project) => {
     const nextStatus = proj.status === 'published' ? 'draft' : 'published';
 
-    // Enforce Rule 3.3: Cannot publish a project with zero images
-    if (nextStatus === 'published' && proj.image_count === 0) {
+    const imageCount = proj.project_images?.length || 0;
+    if (nextStatus === 'published' && imageCount === 0) {
       alert('Cannot publish a project with 0 images! Please edit the project and upload at least one photo first.');
       return;
     }
 
     try {
-      await apiClient.put(`/admin/projects/${proj.id}`, { status: nextStatus });
+      await updateProject(proj.id, { status: nextStatus });
       fetchProjects();
     } catch (err: any) {
-      alert(err.response?.data?.error || 'Failed to update project status.');
+      alert(err.message || 'Failed to update project status.');
     }
   };
 
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return;
     try {
-      await apiClient.delete(`/admin/projects/${deleteTarget.id}`);
+      await deleteProject(deleteTarget.id);
       setDeleteTarget(null);
       fetchProjects();
     } catch (err: any) {
-      alert(err.response?.data?.error || 'Failed to delete project.');
+      alert(err.message || 'Failed to delete project.');
     }
   };
 
   const filteredProjects = projects.filter((p) =>
     p.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.location.toLowerCase().includes(searchTerm.toLowerCase())
+    (p.location || '').toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -133,7 +122,7 @@ export default function AdminProjectsPage() {
                     <td className="p-4 text-neutral-600">{p.location || 'N/A'}</td>
                     <td className="p-4">
                       <span className="px-2.5 py-1 bg-neutral-100 rounded text-xs font-semibold text-neutral-700">
-                        {p.image_count} photos
+                        {p.project_images?.length || 0} photos
                       </span>
                     </td>
                     <td className="p-4">

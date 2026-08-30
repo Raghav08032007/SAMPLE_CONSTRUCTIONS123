@@ -14,12 +14,6 @@ backend/__pycache__/
 *.so
 .Python
 
-# Environment & Secrets
-.env
-*.env
-backend/.env
-frontend/.env
-
 # Build & Cache
 dist/
 build/
@@ -31,5 +25,3 @@ build/
 .idea/
 .DS_Store
 Thumbs.db
-push_to_github.*
-

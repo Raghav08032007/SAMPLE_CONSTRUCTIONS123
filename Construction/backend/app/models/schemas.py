@@ -9,7 +9,7 @@ except ImportError:
 class LeadCreateSchema(BaseModel):
     name: str = Field(..., min_length=2, max_length=100)
     phone: str = Field(..., min_length=8, max_length=20)
-    email: Optional[EmailStr] = None
+    email: Optional[str] = None
     plot_size: Optional[float] = None
     budget_range: Optional[str] = None
     location: Optional[str] = None

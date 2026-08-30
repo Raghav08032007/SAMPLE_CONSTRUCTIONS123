@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { apiClient } from '../../lib/api';
+import { getServiceById, createService, updateService } from '../../lib/supabase-api';
 import { supabase } from '../../lib/supabase';
 import { ArrowLeft, Save, Upload, AlertCircle, Plus, Trash2, Loader2 } from 'lucide-react';
 import imageCompression from 'browser-image-compression';
@@ -45,8 +45,7 @@ export default function AdminServiceEditorPage() {
   const fetchServiceDetails = async (serviceId: string) => {
     setLoading(true);
     try {
-      const res = await apiClient.get(`/services/${serviceId}`);
-      const data = res.data;
+      const data = await getServiceById(serviceId);
       if (data) {
         setTitle(data.title || '');
         setCategory(data.category || 'residential');
@@ -60,7 +59,7 @@ export default function AdminServiceEditorPage() {
         }
       }
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to load service details.');
+      setError(err.message || 'Failed to load service details.');
     } finally {
       setLoading(false);
     }
@@ -156,24 +155,24 @@ export default function AdminServiceEditorPage() {
 
     const payload = {
       title,
-      category,
+      category: category as any,
       description,
       scope_range: scopeRange,
       icon_name: iconName,
       image_url: imageUrl || '',
-      status,
+      status: status as 'draft' | 'published',
       steps,
     };
 
     try {
       if (isEditing && id) {
-        await apiClient.put(`/services/${id}`, payload);
+        await updateService(id, payload);
       } else {
-        await apiClient.post('/services', payload);
+        await createService(payload);
       }
       navigate('/admin/services');
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to save service.');
+      setError(err.message || 'Failed to save service.');
     } finally {
       setSaving(false);
     }

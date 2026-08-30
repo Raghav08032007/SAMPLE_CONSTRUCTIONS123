@@ -1,27 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { apiClient } from '../../lib/api';
+import { getAllServices, updateService, deleteService, Service } from '../../lib/supabase-api';
 import { Plus, Search, Edit3, Trash2, Eye, AlertTriangle, Layers, CheckCircle, Clock } from 'lucide-react';
 
-export interface ServiceItem {
-  id: string;
-  title: string;
-  slug: string;
-  category: string;
-  description: string;
-  image_url: string;
-  scope_range?: string;
-  icon_name?: string;
-  status: string;
-  steps?: { step: string; title: string; desc: string }[];
-  created_at?: string;
-}
-
 export default function AdminServicesPage() {
-  const [services, setServices] = useState<ServiceItem[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [deleteTarget, setDeleteTarget] = useState<ServiceItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Service | null>(null);
 
   useEffect(() => {
     fetchServices();
@@ -30,8 +16,8 @@ export default function AdminServicesPage() {
   const fetchServices = async () => {
     setLoading(true);
     try {
-      const res = await apiClient.get('/services?admin=true');
-      setServices(res.data.services || []);
+      const data = await getAllServices();
+      setServices(data);
     } catch (err) {
       console.error('Error fetching admin services:', err);
     } finally {
@@ -39,24 +25,24 @@ export default function AdminServicesPage() {
     }
   };
 
-  const handleToggleStatus = async (srv: ServiceItem) => {
+  const handleToggleStatus = async (srv: Service) => {
     const nextStatus = srv.status === 'published' ? 'draft' : 'published';
     try {
-      await apiClient.put(`/services/${srv.id}`, { status: nextStatus });
+      await updateService(srv.id, { status: nextStatus });
       fetchServices();
     } catch (err: any) {
-      alert(err.response?.data?.error || 'Failed to update service status.');
+      alert(err.message || 'Failed to update service status.');
     }
   };
 
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return;
     try {
-      await apiClient.delete(`/services/${deleteTarget.id}`);
+      await deleteService(deleteTarget.id);
       setDeleteTarget(null);
       fetchServices();
     } catch (err: any) {
-      alert(err.response?.data?.error || 'Failed to delete service.');
+      alert(err.message || 'Failed to delete service.');
     }
   };
 

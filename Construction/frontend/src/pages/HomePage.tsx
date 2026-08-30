@@ -3,41 +3,24 @@ import { Link } from 'react-router-dom';
 import HeroDissolveBanner from '../components/HeroDissolveBanner';
 import { ScrollReveal, ScrollRevealGroup } from '../components/motion/ScrollReveal';
 import { useCountUp } from '../hooks/useCountUp';
-import { apiClient } from '../lib/api';
+import { getPublicProjects, getAllTestimonials, Project, Testimonial } from '../lib/supabase-api';
 import { ArrowRight, ChevronLeft, ChevronRight, Star, ShieldCheck, Award, Building, MapPin, CheckCircle2 } from 'lucide-react';
 
-interface ProjectItem {
-  id: string;
-  title: string;
-  slug: string;
-  category: string;
-  location: string;
-  budget_range: string;
-  project_images?: { image_url: string; is_cover?: boolean; image_type?: string }[];
-}
-
-interface TestimonialItem {
-  id: string;
-  client_name: string;
-  rating: number;
-  quote: string;
-}
-
 export default function HomePage() {
-  const [featuredProjects, setFeaturedProjects] = useState<ProjectItem[]>([]);
-  const [testimonials, setTestimonials] = useState<TestimonialItem[]>([]);
+  const [featuredProjects, setFeaturedProjects] = useState<Project[]>([]);
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [activeTestimonialIdx, setActiveTestimonialIdx] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
     // Fetch featured projects
-    apiClient.get('/projects?featured=true').then((res) => {
-      setFeaturedProjects(res.data.projects || []);
+    getPublicProjects().then((res) => {
+      setFeaturedProjects(res.filter(p => p.is_featured));
     }).catch(() => {});
 
     // Fetch testimonials
-    apiClient.get('/testimonials').then((res) => {
-      setTestimonials(res.data.testimonials || []);
+    getAllTestimonials().then((res) => {
+      setTestimonials(res.filter(t => t.status === 'approved'));
     }).catch(() => {});
   }, []);
 
@@ -140,7 +123,9 @@ export default function HomePage() {
                     key={idx}
                     onClick={() => setActiveTestimonialIdx(idx)}
                     className={`w-2.5 h-2.5 rounded-full transition-all ${
-                      idx === activeTestimonialIdx ? 'bg-primary-500 w-6' : 'bg-neutral-300'
+                      idx === activeTestimonialIdx
+                        ? 'bg-primary-500 scale-125'
+                        : 'bg-neutral-300 hover:bg-neutral-400'
                     }`}
                   />
                 ))}

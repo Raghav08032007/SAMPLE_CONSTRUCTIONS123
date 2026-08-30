@@ -1,23 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { apiClient } from '../../lib/api';
+import { getLeads, updateLead, exportLeadsCSV, Lead } from '../../lib/supabase-api';
 import { Download, ChevronDown, ChevronUp, Phone, Mail, MapPin } from 'lucide-react';
 
-interface LeadAdminItem {
-  id: string;
-  name: string;
-  phone: string;
-  email?: string;
-  location?: string;
-  project_type?: string;
-  plot_size?: number;
-  budget_range?: string;
-  message?: string;
-  status: 'new' | 'contacted' | 'converted';
-  created_at: string;
-}
-
 export default function AdminLeadsPage() {
-  const [leads, setLeads] = useState<LeadAdminItem[]>([]);
+  const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
@@ -28,8 +14,8 @@ export default function AdminLeadsPage() {
   const fetchLeads = async () => {
     setLoading(true);
     try {
-      const res = await apiClient.get('/admin/leads');
-      setLeads(res.data.leads || []);
+      const data = await getLeads();
+      setLeads(data);
     } catch (err) {
       console.error('Error fetching admin leads:', err);
     } finally {
@@ -39,7 +25,7 @@ export default function AdminLeadsPage() {
 
   const handleStatusChange = async (leadId: string, status: string) => {
     try {
-      await apiClient.put(`/admin/leads/${leadId}`, { status });
+      await updateLead(leadId, { status: status as 'new' | 'contacted' | 'converted' });
       fetchLeads();
     } catch (err) {
       alert('Failed to update lead status.');
@@ -47,8 +33,7 @@ export default function AdminLeadsPage() {
   };
 
   const handleExportCSV = () => {
-    const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-    window.open(`${baseURL}/admin/leads/export`, '_blank');
+    exportLeadsCSV(leads);
   };
 
   return (

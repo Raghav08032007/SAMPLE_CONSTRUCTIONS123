@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { apiClient } from '../lib/api';
+import { supabase } from '../lib/supabase';
 
 interface HealthResponse {
   status: string;
@@ -16,11 +16,18 @@ export default function HealthStatus() {
     async function checkHealth() {
       try {
         setLoading(true);
-        const res = await apiClient.get<HealthResponse>('/health');
-        setData(res.data);
+        // Ping supabase
+        const { error } = await supabase.from('projects').select('id').limit(1);
+        if (error) throw error;
+        
+        setData({
+          status: 'offline', // no backend anymore
+          supabase: 'connected',
+          timestamp: new Date().toISOString()
+        });
         setError(null);
       } catch (err: any) {
-        setError(err?.message || 'Failed to connect to backend server');
+        setError(err?.message || 'Failed to connect to Supabase');
       } finally {
         setLoading(false);
       }
@@ -48,9 +55,9 @@ export default function HealthStatus() {
   return (
     <div className="p-5 rounded-architectural bg-white border border-neutral-concrete shadow-warm space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Backend Status</span>
+        <span className="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Frontend Status</span>
         <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-          {data?.status}
+          Online
         </span>
       </div>
 

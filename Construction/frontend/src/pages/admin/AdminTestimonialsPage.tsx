@@ -1,19 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { apiClient } from '../../lib/api';
+import { getAllTestimonials, updateTestimonial, Testimonial } from '../../lib/supabase-api';
 import { Star, Check, X, Edit2, Save } from 'lucide-react';
 
-interface TestimonialAdminItem {
-  id: string;
-  client_name: string;
-  rating: number;
-  quote: string;
-  status: 'pending' | 'approved' | 'rejected';
-  submitted_at: string;
-  projects?: { title: string };
-}
-
 export default function AdminTestimonialsPage() {
-  const [testimonials, setTestimonials] = useState<TestimonialAdminItem[]>([]);
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'pending' | 'approved' | 'rejected'>('pending');
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -26,8 +16,8 @@ export default function AdminTestimonialsPage() {
   const fetchTestimonials = async () => {
     setLoading(true);
     try {
-      const res = await apiClient.get('/admin/testimonials');
-      setTestimonials(res.data.testimonials || []);
+      const data = await getAllTestimonials();
+      setTestimonials(data);
     } catch (err) {
       console.error('Error fetching admin testimonials:', err);
     } finally {
@@ -37,9 +27,9 @@ export default function AdminTestimonialsPage() {
 
   const handleUpdateStatus = async (id: string, status: 'approved' | 'rejected', newQuote?: string) => {
     try {
-      const payload: any = { status };
+      const payload: Partial<Testimonial> = { status };
       if (newQuote !== undefined) payload.quote = newQuote;
-      await apiClient.put(`/admin/testimonials/${id}`, payload);
+      await updateTestimonial(id, payload);
       setEditingId(null);
       fetchTestimonials();
     } catch (err) {
@@ -135,7 +125,7 @@ export default function AdminTestimonialsPage() {
               {/* Action Bar */}
               {editingId !== t.id && (
                 <div className="flex items-center justify-between pt-3 border-t border-neutral-100 text-xs">
-                  <span className="text-neutral-400">Submitted: {new Date(t.submitted_at).toLocaleDateString()}</span>
+                  <span className="text-neutral-400">Submitted: {t.submitted_at ? new Date(t.submitted_at).toLocaleDateString() : ''}</span>
                   <div className="flex items-center space-x-2">
                     <button
                       onClick={() => {

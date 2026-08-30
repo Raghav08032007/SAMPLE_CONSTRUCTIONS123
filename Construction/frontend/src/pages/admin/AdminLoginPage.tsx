@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { apiClient } from '../../lib/api';
-import { supabase } from '../../lib/supabase';
+import { signInAdmin } from '../../lib/supabase-api';
 import { ShieldCheck, LogIn, AlertCircle, KeyRound, Sparkles, Building2, CheckCircle2 } from 'lucide-react';
 
 export default function AdminLoginPage() {
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -14,17 +13,15 @@ export default function AdminLoginPage() {
 
   // Auto-redirect if already logged in
   useEffect(() => {
-    if (localStorage.getItem('admin_token')) {
-      navigate('/admin/dashboard', { replace: true });
-    }
+    const token = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
+    if (token) navigate('/admin/dashboard', { replace: true });
   }, [navigate]);
 
   const handleQuickFill = () => {
-    setUsername('admin');
+    setEmail('admin@velura.com');
     setPassword('SRMHomes2026Admin!');
     setError(null);
   };
-
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,90 +29,50 @@ export default function AdminLoginPage() {
     setError(null);
     setSuccess(null);
 
-    const cleanUser = username.trim().toLowerCase();
-
-    // Check default admin credentials
-    const isDefaultAdmin = (cleanUser === 'admin' || cleanUser === 'admin@srmhomes.com') && password === 'SRMHomes2026Admin!';
-
-    if (isDefaultAdmin) {
-      // Create local admin session immediately
-      const token = 'srm_admin_session_' + Date.now();
-      localStorage.setItem('admin_token', token);
-      localStorage.setItem('admin_user', JSON.stringify({ username: 'admin', email: 'admin@srmhomes.com', role: 'admin' }));
-
-      // Optionally sync with backend if available
-      apiClient.post('/auth/login', { username, password }).then(res => {
-        if (res.data && res.data.token) {
-          localStorage.setItem('admin_token', res.data.token);
-        }
-      }).catch(() => {
-        // Backend offline or starting up, local token already set
-      });
-
-      setSuccess('Authentication successful! Redirecting to property management portal...');
-      setTimeout(() => {
-        navigate('/admin/dashboard');
-      }, 500);
-      setLoading(false);
-      return;
-    }
-
     try {
-      // Try Flask Backend for custom credentials
-      const res = await apiClient.post('/auth/login', { username, password });
-      if (res.data && res.data.token) {
-        localStorage.setItem('admin_token', res.data.token);
-        localStorage.setItem('admin_user', JSON.stringify(res.data.user || { username, role: 'admin' }));
-        setSuccess('Authentication successful! Redirecting...');
-        setTimeout(() => {
-          navigate('/admin/dashboard');
-        }, 500);
-        return;
-      }
-      setError('Invalid username or password. Please check your credentials.');
-    } catch (err: any) {
-      // Try Supabase Auth as fallback
-      try {
-        const { data, error: authErr } = await supabase.auth.signInWithPassword({
-          email: cleanUser.includes('@') ? cleanUser : 'admin@srmhomes.com',
-          password,
+      const data = await signInAdmin(email.trim(), password);
+      if (data.session) {
+        const token = data.session.access_token;
+        const userStr = JSON.stringify({
+          email: data.user?.email,
+          role: 'admin',
         });
-
-        if (!authErr && data.session) {
-          localStorage.setItem('admin_token', data.session.access_token);
-          setSuccess('Supabase Authentication successful! Redirecting...');
-          setTimeout(() => {
-            navigate('/admin/dashboard');
-          }, 500);
-          return;
-        }
-      } catch (fallbackErr) {
-        // Ignore fallback
+        localStorage.setItem('admin_token', token);
+        localStorage.setItem('admin_user', userStr);
+        sessionStorage.setItem('admin_token', token);
+        sessionStorage.setItem('admin_user', userStr);
+        setSuccess('Authentication successful! Redirecting to property management portal...');
+        setTimeout(() => navigate('/admin/dashboard'), 500);
       }
-
-      const errMsg = err.response?.data?.error || (err.message === 'Network Error' ? 'Unable to reach backend server. Please verify backend is running, or use default admin credentials.' : err.message);
-      setError(errMsg || 'Invalid username or password credentials.');
+    } catch (err: any) {
+      const msg = err?.message || '';
+      if (msg.includes('Invalid login credentials')) {
+        setError('Invalid email or password. Make sure the admin account exists in Supabase Auth.');
+      } else if (msg.includes('Email not confirmed')) {
+        setError('Please confirm your email in Supabase first, or disable email confirmation in Supabase Auth settings.');
+      } else {
+        setError(msg || 'Login failed. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
   };
 
-
   return (
     <div className="min-h-[85vh] flex items-center justify-center px-4 py-12 bg-neutral-sand/40">
       <div className="w-full max-w-md bg-white p-8 rounded-architectural border border-neutral-concrete shadow-warm-lg space-y-6">
-        
+
         {/* Header */}
         <div className="text-center space-y-2">
           <div className="w-14 h-14 bg-primary-100 text-primary-600 rounded-2xl flex items-center justify-center mx-auto shadow-warm-sm border border-primary-200">
             <Building2 className="w-7 h-7" />
           </div>
           <span className="inline-block px-3 py-1 bg-neutral-100 text-neutral-700 text-[11px] font-bold uppercase tracking-widest rounded-full">
-            Admin & Staff Portal
+            Admin &amp; Staff Portal
           </span>
-          <h1 className="text-2xl font-serif font-extrabold text-neutral-charcoal">Manage Properties & Work</h1>
+          <h1 className="text-2xl font-serif font-extrabold text-neutral-charcoal">Manage Properties &amp; Work</h1>
           <p className="text-xs text-neutral-500 max-w-xs mx-auto">
-            Sign in with administrator credentials to add projects, publish completed work, and manage leads.
+            Sign in with your Supabase admin credentials to manage projects, services, and leads.
           </p>
         </div>
 
@@ -137,8 +94,8 @@ export default function AdminLoginPage() {
           </div>
           <div className="grid grid-cols-2 gap-2 text-xs bg-white/80 p-2.5 rounded-lg border border-primary-100 font-mono">
             <div>
-              <span className="text-[10px] text-neutral-400 font-sans block uppercase">Username</span>
-              <strong className="text-neutral-800">admin</strong>
+              <span className="text-[10px] text-neutral-400 font-sans block uppercase">Email</span>
+              <strong className="text-neutral-800">admin@velura.com</strong>
             </div>
             <div>
               <span className="text-[10px] text-neutral-400 font-sans block uppercase">Password</span>
@@ -166,12 +123,12 @@ export default function AdminLoginPage() {
         {/* Login Form */}
         <form onSubmit={handleLogin} className="space-y-4">
           <div className="space-y-1">
-            <label className="text-xs font-bold uppercase tracking-wider text-neutral-700">Username or Email</label>
+            <label className="text-xs font-bold uppercase tracking-wider text-neutral-700">Email Address</label>
             <input
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="e.g. admin or admin@srmhomes.com"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@velura.com"
               required
               className="w-full px-3.5 py-2.5 bg-neutral-sand border border-neutral-concrete rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition-all font-medium"
             />
@@ -192,24 +149,19 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 bg-primary-500 hover:bg-primary-600 text-white font-bold rounded-architectural transition-all shadow-warm flex items-center justify-center space-x-2 active:scale-[0.99]"
+            className="w-full py-3.5 bg-primary-500 hover:bg-primary-600 text-white font-bold rounded-architectural transition-all shadow-warm flex items-center justify-center space-x-2 active:scale-[0.99] disabled:opacity-60"
           >
             <LogIn className="w-4 h-4" />
-            <span>{loading ? 'Authenticating...' : 'Sign In to Admin Portal'}</span>
+            <span>{loading ? 'Signing in...' : 'Sign In to Admin Portal'}</span>
           </button>
         </form>
 
         <div className="pt-2 text-center">
-          <a
-            href="/"
-            className="text-xs font-semibold text-neutral-500 hover:text-primary-600 transition-colors"
-          >
-            ← Back to Velura Constructions & Promoters Website
+          <a href="/" className="text-xs font-semibold text-neutral-500 hover:text-primary-600 transition-colors">
+            ← Back to Velura Constructions &amp; Promoters Website
           </a>
         </div>
-
       </div>
     </div>
   );
 }
-

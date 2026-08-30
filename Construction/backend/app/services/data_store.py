@@ -336,6 +336,7 @@ class MemoryDataStore:
                 print("[DataStore] Supabase auto-seed note:", e)
 
     def get_public_projects(self, category=None, featured=None):
+        projects = []
         try:
             supabase = get_supabase_admin()
             query = supabase.table("projects").select("*, project_images(*)").eq("status", "published")
@@ -344,25 +345,27 @@ class MemoryDataStore:
             if featured == "true":
                 query = query.eq("is_featured", True)
             res = query.order("sort_order").execute()
-            if res.data is not None and len(res.data) > 0:
-                return res.data
+            if res.data:
+                remote_ids = {p["id"] for p in res.data}
+                projects = list(res.data) + [p for p in self.projects if p.get("id") not in remote_ids and p.get("status") == "published"]
+            else:
+                projects = [p for p in self.projects if p.get("status") == "published"]
         except Exception:
-            pass
+            projects = [p for p in self.projects if p.get("status") == "published"]
 
-        # Fallback to persistent local store
-        result = [p for p in self.projects if p.get("status") == "published"]
         if category and category != "all":
-            result = [p for p in result if p.get("category") == category]
+            projects = [p for p in projects if p.get("category") == category]
         if featured == "true":
-            result = [p for p in result if p.get("is_featured")]
-        return result
+            projects = [p for p in projects if p.get("is_featured")]
+        return projects
 
     def get_all_admin_projects(self):
         try:
             supabase = get_supabase_admin()
             res = supabase.table("projects").select("*, project_images(*)").order("created_at", desc=True).execute()
-            if res.data is not None and len(res.data) > 0:
-                return res.data
+            if res.data:
+                remote_ids = {p["id"] for p in res.data}
+                return list(res.data) + [p for p in self.projects if p.get("id") not in remote_ids]
         except Exception:
             pass
 
@@ -565,20 +568,24 @@ class MemoryDataStore:
         return True
 
     def get_testimonials(self, approved_only=True):
+        testimonials = []
         try:
             supabase = get_supabase_admin()
             query = supabase.table("testimonials").select("*")
             if approved_only:
                 query = query.eq("status", "approved")
             res = query.execute()
-            if res.data is not None and len(res.data) > 0:
-                return res.data
+            if res.data:
+                remote_ids = {t["id"] for t in res.data}
+                testimonials = list(res.data) + [t for t in self.testimonials if t.get("id") not in remote_ids]
+            else:
+                testimonials = self.testimonials
         except Exception:
-            pass
+            testimonials = self.testimonials
 
         if approved_only:
-            return [t for t in self.testimonials if t.get("status") == "approved"]
-        return self.testimonials
+            return [t for t in testimonials if t.get("status") == "approved"]
+        return testimonials
 
     def add_testimonial(self, data):
         db_payload = {
@@ -646,8 +653,9 @@ class MemoryDataStore:
         try:
             supabase = get_supabase_admin()
             res = supabase.table("leads").select("*").order("created_at", desc=True).execute()
-            if res.data is not None and len(res.data) > 0:
-                return res.data
+            if res.data:
+                remote_ids = {l["id"] for l in res.data}
+                return list(res.data) + [l for l in self.leads if l.get("id") not in remote_ids]
         except Exception:
             pass
 
@@ -714,20 +722,24 @@ class MemoryDataStore:
 
     # SERVICES MANAGEMENT
     def get_all_services(self, published_only=False):
+        services = []
         try:
             supabase = get_supabase_admin()
             query = supabase.table("services").select("*")
             if published_only:
                 query = query.eq("status", "published")
             res = query.execute()
-            if res.data is not None and len(res.data) > 0:
-                return res.data
+            if res.data:
+                remote_ids = {s["id"] for s in res.data}
+                services = list(res.data) + [s for s in self.services if s.get("id") not in remote_ids]
+            else:
+                services = self.services
         except Exception:
-            pass
+            services = self.services
 
         if published_only:
-            return [s for s in self.services if s.get("status") == "published"]
-        return self.services
+            return [s for s in services if s.get("status") == "published"]
+        return services
 
     def get_service_by_id_or_slug(self, identifier):
         try:

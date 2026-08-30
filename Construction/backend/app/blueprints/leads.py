@@ -9,6 +9,8 @@ leads_bp = Blueprint("leads", __name__)
 def submit_lead():
     try:
         data = request.get_json() or {}
+        if isinstance(data.get("email"), str) and not data["email"].strip():
+            data["email"] = None
         payload = LeadCreateSchema(**data)
     except ValidationError as err:
         return jsonify({"error": "Validation failed", "details": err.errors()}), 400

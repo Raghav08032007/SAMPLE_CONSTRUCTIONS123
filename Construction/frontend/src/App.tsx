@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
 import { PageTransition } from './components/motion/PageTransition';
+import { signOut } from './lib/supabase-api';
 
 import HomePage from './pages/HomePage';
 import ProjectsPage from './pages/ProjectsPage';
@@ -28,8 +29,36 @@ import WhatsAppButton from './components/WhatsAppButton';
 
 import { Home, Building, Star, Layers, Phone, Menu, X, Sparkles, Shield, Calculator, BookOpen, Award, LogOut, ExternalLink, MessageSquare, Users, LayoutDashboard } from 'lucide-react';
 
+function getAdminToken(): string | null {
+  return localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
+}
+
+function AdminAutoLogoutHandler() {
+  const location = useLocation();
+  const wasInAdminRef = useRef(false);
+
+  useEffect(() => {
+    const isCurrentlyAdminRoute =
+      location.pathname.startsWith('/admin') &&
+      location.pathname !== '/admin/login' &&
+      location.pathname !== '/admin';
+
+    const isAuthenticated = Boolean(getAdminToken());
+
+    if (isCurrentlyAdminRoute && isAuthenticated) {
+      wasInAdminRef.current = true;
+    } else if (!location.pathname.startsWith('/admin') && wasInAdminRef.current) {
+      // Automatically logout when navigating out of the admin section
+      signOut();
+      wasInAdminRef.current = false;
+    }
+  }, [location.pathname]);
+
+  return null;
+}
+
 function ProtectedAdminRoute({ children }: { children: JSX.Element }) {
-  const isAuthenticated = Boolean(localStorage.getItem('admin_token'));
+  const isAuthenticated = Boolean(getAdminToken());
   if (!isAuthenticated) {
     return <Navigate to="/admin/login" replace />;
   }
@@ -96,12 +125,11 @@ function NavigationHeader() {
   const isAdminSubdomain = hostname.startsWith('admin.');
   const isAdminRoute = location.pathname.startsWith('/admin') || isAdminSubdomain;
   const isLoginPage = location.pathname === '/admin/login' || location.pathname === '/admin';
-  const isAuthenticated = Boolean(localStorage.getItem('admin_token'));
+  const isAuthenticated = Boolean(getAdminToken());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleAdminSignOut = () => {
-    localStorage.removeItem('admin_token');
-    localStorage.removeItem('admin_user');
+    signOut();
     window.location.href = '/admin/login';
   };
 
@@ -173,15 +201,13 @@ function NavigationHeader() {
 
         {/* Action Buttons */}
         <div className="hidden lg:flex items-center space-x-3">
-          <a
-            href="/"
-            target="_blank"
-            rel="noreferrer"
+          <Link
+            to="/"
             className="px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 rounded text-xs font-semibold flex items-center space-x-1 transition-colors"
           >
             <span>View Website</span>
             <ExternalLink className="w-3 h-3" />
-          </a>
+          </Link>
           <button
             onClick={handleAdminSignOut}
             className="px-3 py-1.5 bg-red-600/80 hover:bg-red-600 text-white rounded text-xs font-bold flex items-center space-x-1 transition-colors"
@@ -208,7 +234,7 @@ function NavigationHeader() {
             <Link to="/admin/testimonials" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-neutral-300">Review Moderation</Link>
             <Link to="/admin/leads" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-neutral-300">Leads CRM</Link>
             <div className="pt-2 border-t border-neutral-800 flex items-center justify-between">
-              <a href="/" target="_blank" className="text-xs text-primary-400 font-bold">View Public Site ↗</a>
+              <Link to="/" onClick={() => setMobileMenuOpen(false)} className="text-xs text-primary-400 font-bold">View Public Site ↗</Link>
               <button onClick={handleAdminSignOut} className="text-xs font-bold text-red-500">Sign Out</button>
             </div>
           </div>
@@ -225,7 +251,7 @@ function AnimatedRoutes() {
   const location = useLocation();
   const hostname = window.location.hostname;
   const isAdminSubdomain = hostname.startsWith('admin.');
-  const isAuthenticated = Boolean(localStorage.getItem('admin_token'));
+  const isAuthenticated = Boolean(getAdminToken());
 
   return (
     <PageTransition>
@@ -269,6 +295,7 @@ function AnimatedRoutes() {
 export default function App() {
   return (
     <Router>
+      <AdminAutoLogoutHandler />
       <div className="min-h-screen flex flex-col bg-neutral-sand font-sans text-neutral-charcoal antialiased">
         <NavigationHeader />
 

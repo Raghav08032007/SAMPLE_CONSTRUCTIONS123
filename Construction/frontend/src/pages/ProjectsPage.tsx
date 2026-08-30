@@ -1,32 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { apiClient } from '../lib/api';
+import { getPublicProjects, getAllServices, Project, Service } from '../lib/supabase-api';
 import { ScrollRevealGroup } from '../components/motion/ScrollReveal';
 import { MapPin, Filter, RotateCcw, LayoutGrid, Map as MapIcon, Building2, Layers, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
-
-interface Project {
-  id: string;
-  title: string;
-  slug: string;
-  category: string;
-  location: string;
-  budget_range: string;
-  built_up_area: number;
-  lat?: number;
-  lng?: number;
-  project_images?: { image_url: string; image_type?: string; is_cover?: boolean }[];
-}
-
-interface Service {
-  id: string;
-  title: string;
-  slug: string;
-  category: string;
-  description: string;
-  image_url: string;
-  scope_range?: string;
-  steps?: { step: string; title: string; desc: string }[];
-}
 
 export default function ProjectsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -48,13 +24,11 @@ export default function ProjectsPage() {
       setLoading(true);
       try {
         if (activeSection === 'construction') {
-          const query = new URLSearchParams();
-          if (selectedCategory !== 'all') query.set('category', selectedCategory);
-          const res = await apiClient.get(`/projects?${query.toString()}`);
-          setProjects(res.data.projects || []);
+          const res = await getPublicProjects({ category: selectedCategory === 'all' ? undefined : selectedCategory });
+          setProjects(res);
         } else {
-          const res = await apiClient.get('/services');
-          setServices(res.data.services || []);
+          const res = await getAllServices();
+          setServices(res.filter(s => s.status === 'published'));
         }
       } catch (err) {
         console.error('Error fetching portfolio data:', err);
@@ -406,4 +380,3 @@ export default function ProjectsPage() {
     </div>
   );
 }
-
