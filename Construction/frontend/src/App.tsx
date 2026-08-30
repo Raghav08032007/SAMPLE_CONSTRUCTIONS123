@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { PageTransition } from './components/motion/PageTransition';
 import { signOut } from './lib/supabase-api';
 
@@ -121,6 +121,7 @@ function PublicHeader() {
 
 function NavigationHeader() {
   const location = useLocation();
+  const navigate = useNavigate();
   const hostname = window.location.hostname;
   const isAdminSubdomain = hostname.startsWith('admin.');
   const isAdminRoute = location.pathname.startsWith('/admin') || isAdminSubdomain;
@@ -128,9 +129,10 @@ function NavigationHeader() {
   const isAuthenticated = Boolean(getAdminToken());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleAdminSignOut = () => {
-    signOut();
-    window.location.href = '/admin/login';
+  const handleAdminSignOut = async () => {
+    setMobileMenuOpen(false);
+    await signOut();
+    navigate('/admin/login', { replace: true });
   };
 
   // DEDICATED ADMIN HEADER (Only shown AFTER login on protected admin routes)

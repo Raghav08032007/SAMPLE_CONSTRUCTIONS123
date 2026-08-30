@@ -134,15 +134,15 @@ export async function signInAdmin(email: string, password: string) {
 }
 
 export async function signOut() {
+  localStorage.removeItem('admin_token');
+  localStorage.removeItem('admin_user');
+  sessionStorage.removeItem('admin_token');
+  sessionStorage.removeItem('admin_user');
   try {
     await supabase.auth.signOut();
   } catch (err) {
     // Ignore signout network errors
   }
-  localStorage.removeItem('admin_token');
-  localStorage.removeItem('admin_user');
-  sessionStorage.removeItem('admin_token');
-  sessionStorage.removeItem('admin_user');
 }
 
 export async function getCurrentSession() {
