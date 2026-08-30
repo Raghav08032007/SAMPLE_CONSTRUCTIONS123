@@ -31,6 +31,7 @@ export interface Project {
   created_at?: string;
   updated_at?: string;
   project_images?: ProjectImage[];
+  similar_projects?: Project[];
 }
 
 export interface ProjectImage {
@@ -38,6 +39,7 @@ export interface ProjectImage {
   project_id: string;
   image_url: string;
   image_type: 'gallery' | 'before' | 'after' | 'cover';
+  is_cover?: boolean;
   sort_order?: number;
   created_at?: string;
 }
@@ -64,7 +66,7 @@ export interface Testimonial {
   quote: string;
   status: 'pending' | 'approved' | 'rejected';
   submitted_at?: string;
-  projects?: { title: string };
+  projects?: { title: string; category?: string };
 }
 
 export interface Lead {
@@ -392,6 +394,7 @@ export async function submitTestimonial(data: {
   rating: number;
   quote: string;
   project_id?: string;
+  status?: 'pending' | 'approved' | 'rejected';
 }) {
   const { data: t, error } = await supabase
     .from('testimonials')
