@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { motion } from 'framer-motion';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { getAllTestimonials, submitTestimonial, Testimonial } from '../lib/supabase-api';
@@ -99,9 +100,15 @@ export default function TestimonialsPage() {
           )}
 
           {!loading &&
-            testimonials.map((t) => (
-              <div key={t.id} className="p-6 bg-white rounded-architectural border border-neutral-concrete shadow-warm space-y-3">
-                <div className="flex items-center justify-between">
+            testimonials.map((t, idx) => (
+              <motion.div
+                key={t.id}
+                initial={{ opacity: 0, y: 20, rotateX: 5 }}
+                animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                transition={{ duration: 0.5, delay: idx * 0.1 }}
+                className="p-6 bg-white rounded-architectural border border-neutral-concrete shadow-warm hover:shadow-3d-hover card-3d preserve-3d space-y-3 perspective-1000"
+              >
+                <div className="flex items-center justify-between transform translate-z-10">
                   <div>
                     <h3 className="font-serif font-bold text-neutral-charcoal">{t.client_name}</h3>
                     {t.projects?.title && (
@@ -116,14 +123,14 @@ export default function TestimonialsPage() {
                     ))}
                   </div>
                 </div>
-                <p className="text-neutral-700 text-sm leading-relaxed italic">"{t.quote}"</p>
-              </div>
+                <p className="text-neutral-700 text-sm leading-relaxed italic transform translate-z-10">"{t.quote}"</p>
+              </motion.div>
             ))}
         </div>
 
         {/* Submit Review Form */}
-        <div className="lg:col-span-5 bg-white p-8 rounded-architectural border border-neutral-concrete shadow-warm-lg space-y-6 sticky top-24">
-          <div className="space-y-1">
+        <div className="lg:col-span-5 bg-white p-8 rounded-architectural border border-neutral-concrete shadow-3d card-3d preserve-3d space-y-6 sticky top-24 perspective-1000">
+          <div className="space-y-1 transform translate-z-10">
             <h2 className="text-2xl font-serif font-bold text-neutral-charcoal">Submit Your Review</h2>
             <p className="text-xs text-neutral-500">
               Your feedback helps us continuously elevate our architectural standards.

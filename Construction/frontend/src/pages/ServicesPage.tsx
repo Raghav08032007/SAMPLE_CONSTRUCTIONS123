@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getAllServices, Service } from '../lib/supabase-api';
 import { ScrollRevealGroup, ScrollReveal } from '../components/motion/ScrollReveal';
+import CardImageCarousel from '../components/motion/CardImageCarousel';
 import { Home, Building2, Hammer, Compass, ShieldCheck, CheckCircle2, ArrowRight, Layers } from 'lucide-react';
 
 const defaultServicesData: Service[] = [
@@ -87,7 +88,8 @@ export default function ServicesPage() {
         </p>
       </div>
 
-      {/* Service Selector Tabs */}
+      {/* Service Selector Tabs (Hidden per user request) */}
+      {/* 
       <div className="flex flex-wrap justify-center gap-3 border-b border-neutral-concrete pb-6">
         {services.map((s) => (
           <Link
@@ -102,30 +104,32 @@ export default function ServicesPage() {
             <span>{s.title}</span>
           </Link>
         ))}
-      </div>
+      </div> 
+      */}
 
       {/* Selected Service Hero & Details */}
       <ScrollReveal direction="fade">
-        <div className="bg-white rounded-architectural border border-neutral-concrete shadow-warm overflow-hidden grid grid-cols-1 md:grid-cols-12">
+        <div className="bg-white rounded-architectural border border-neutral-concrete shadow-warm overflow-hidden grid grid-cols-1 md:grid-cols-12 perspective-1000 card-3d preserve-3d hover:shadow-3d-hover transition-all">
           {/* Image */}
           {activeService.image_url && (
             <div className="md:col-span-5 h-64 md:h-auto relative bg-neutral-200">
-              <img
-                src={activeService.image_url}
-                alt={activeService.title}
-                className="w-full h-full object-cover"
-                onError={(e: any) => {
-                  e.target.src = 'https://images.unsplash.com/photo-1541888946425-d0fbb186a5b7?auto=format&fit=crop&w=1200&q=80';
-                }}
+              <CardImageCarousel 
+                images={[
+                  activeService.image_url,
+                  'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80',
+                  'https://images.unsplash.com/photo-1541888086903-efdc749911ca?auto=format&fit=crop&w=1200&q=80'
+                ]} 
+                alt={activeService.title} 
+                interval={4000} 
               />
-              <span className="absolute top-4 left-4 px-3 py-1 bg-neutral-charcoal/90 text-white text-[10px] font-bold uppercase tracking-wider rounded-md">
+              <span className="absolute top-4 left-4 px-3 py-1 bg-neutral-charcoal/90 text-white text-[10px] font-bold uppercase tracking-wider rounded-md transform translate-z-10">
                 {activeService.category}
               </span>
             </div>
           )}
 
           {/* Details */}
-          <div className={`${activeService.image_url ? 'md:col-span-7' : 'md:col-span-12'} p-8 md:p-10 space-y-6 flex flex-col justify-center`}>
+          <div className={`${activeService.image_url ? 'md:col-span-7' : 'md:col-span-12'} p-8 md:p-10 space-y-6 flex flex-col justify-center transform translate-z-10`}>
             <div className="space-y-2">
               <span className="text-xs uppercase tracking-wider font-bold text-primary-500">Category: {activeService.category}</span>
               <h2 className="text-3xl font-serif font-bold text-neutral-charcoal">{activeService.title}</h2>

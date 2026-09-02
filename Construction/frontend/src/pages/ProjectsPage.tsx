@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { getPublicProjects, getAllServices, Project, Service } from '../lib/supabase-api';
 import { ScrollRevealGroup } from '../components/motion/ScrollReveal';
+import CardImageCarousel from '../components/motion/CardImageCarousel';
 import { MapPin, Filter, RotateCcw, LayoutGrid, Map as MapIcon, Building2, Layers, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
 
 export default function ProjectsPage() {
@@ -16,6 +17,7 @@ export default function ProjectsPage() {
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
+  const [activeMapProject, setActiveMapProject] = useState<Project | null>(null);
 
   const selectedCategory = searchParams.get('category') || 'all';
 
@@ -171,25 +173,31 @@ export default function ProjectsPage() {
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Map Pins Cards List */}
-                <div className="space-y-3 max-h-[450px] overflow-y-auto pr-2">
+                <div className="space-y-3 max-h-[450px] overflow-y-auto pr-2 perspective-1000">
                   {projects.map((p) => {
                     const lat = p.lat || 13.0878;
                     const lng = p.lng || 80.2170;
+                    const isActive = activeMapProject?.id === p.id;
                     return (
-                      <div key={p.id} className="p-4 bg-neutral-sand/80 hover:bg-white rounded-architectural border border-neutral-concrete shadow-sm transition-all space-y-2">
-                        <div className="flex items-center justify-between text-xs text-primary-600 font-bold uppercase">
+                      <div 
+                        key={p.id} 
+                        onClick={() => setActiveMapProject(p)}
+                        className={`p-4 rounded-architectural border transition-all space-y-2 cursor-pointer card-3d preserve-3d hover:shadow-3d-hover ${isActive ? 'bg-white border-primary-500 shadow-3d' : 'bg-neutral-sand/80 border-neutral-concrete hover:bg-white shadow-warm'}`}
+                      >
+                        <div className="flex items-center justify-between text-xs text-primary-600 font-bold uppercase transform translate-z-10">
                           <span className="flex items-center space-x-1">
                             <MapPin className="w-3.5 h-3.5 text-primary-500" />
                             <span>{p.location}</span>
                           </span>
                           <span className="text-[10px] bg-neutral-charcoal text-white px-2 py-0.5 rounded">{p.category}</span>
                         </div>
-                        <h3 className="font-serif font-bold text-neutral-charcoal text-base">{p.title}</h3>
-                        <p className="text-xs text-neutral-500 font-mono">GPS: {lat}, {lng}</p>
-                        <div className="flex items-center justify-between pt-1">
+                        <h3 className="font-serif font-bold text-neutral-charcoal text-base transform translate-z-10">{p.title}</h3>
+                        <p className="text-xs text-neutral-500 font-mono transform translate-z-10">GPS: {lat}, {lng}</p>
+                        <div className="flex items-center justify-between pt-1 transform translate-z-10">
                           <Link
                             to={`/projects/${p.slug}`}
                             className="text-xs font-bold text-primary-600 hover:underline"
+                            onClick={(e) => e.stopPropagation()}
                           >
                             View Case Study →
                           </Link>
@@ -198,6 +206,7 @@ export default function ProjectsPage() {
                             target="_blank"
                             rel="noreferrer"
                             className="text-[11px] text-neutral-600 font-semibold hover:text-primary-500"
+                            onClick={(e) => e.stopPropagation()}
                           >
                             Directions ↗
                           </a>
@@ -215,8 +224,8 @@ export default function ProjectsPage() {
                     height="100%"
                     frameBorder="0"
                     scrolling="no"
-                    src={`https://maps.google.com/maps?q=${projects[0]?.lat || 13.0878},${projects[0]?.lng || 80.2170}&z=11&output=embed`}
-                    className="w-full h-full"
+                    src={`https://maps.google.com/maps?q=${activeMapProject ? activeMapProject.lat || 13.0878 : projects[0]?.lat || 13.0878},${activeMapProject ? activeMapProject.lng || 80.2170 : projects[0]?.lng || 80.2170}&z=${activeMapProject ? 14 : 11}&output=embed`}
+                    className="w-full h-full transition-all duration-500"
                   />
                 </div>
               </div>
@@ -249,22 +258,26 @@ export default function ProjectsPage() {
               )}
 
               {!loading && projects.length > 0 && (
-                <ScrollRevealGroup staggerChildren={0.1} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {projects.map((proj) => {
-                    const cover = proj.project_images?.find((i) => i.image_type === 'cover' || i.is_cover)?.image_url || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80';
+                <ScrollRevealGroup staggerChildren={0.1} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 perspective-1000">
+                  {projects.map((proj, idx) => {
+                    const fallbackImage = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80';
+                    const allImages = proj.project_images?.length 
+                      ? proj.project_images.map(img => img.image_url) 
+                      : [fallbackImage];
+                      
                     return (
                       <Link
                         key={proj.id}
                         to={`/projects/${proj.slug}`}
-                        className="group block bg-white rounded-architectural overflow-hidden border border-neutral-concrete shadow-warm hover:shadow-warm-lg transition-all duration-300 hover:-translate-y-1 flex flex-col h-full"
+                        className="group block bg-white rounded-architectural overflow-hidden border border-neutral-concrete shadow-warm hover:shadow-3d-hover transition-all duration-300 card-3d preserve-3d flex flex-col h-full"
                       >
                         <div className="relative h-60 overflow-hidden bg-neutral-concrete">
-                          <img src={cover} alt={proj.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                          <span className="absolute top-3 right-3 bg-neutral-charcoal/90 text-neutral-sand text-[10px] font-bold px-2.5 py-1 rounded uppercase tracking-wider">
+                          <CardImageCarousel images={allImages} alt={proj.title} interval={4000 + (idx * 500)} />
+                          <span className="absolute top-3 right-3 bg-neutral-charcoal/90 text-neutral-sand text-[10px] font-bold px-2.5 py-1 rounded uppercase tracking-wider transform translate-z-10">
                             {proj.category}
                           </span>
                         </div>
-                        <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                        <div className="p-5 flex-1 flex flex-col justify-between space-y-3 transform translate-z-10">
                           <div className="space-y-1">
                             <div className="flex items-center text-xs text-neutral-500 space-x-1 font-medium">
                               <MapPin className="w-3.5 h-3.5 text-primary-500" />
@@ -303,25 +316,18 @@ export default function ProjectsPage() {
               <h3 className="text-lg font-serif font-bold">No Services Configured</h3>
             </div>
           ) : (
-            <ScrollRevealGroup staggerChildren={0.1} className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <ScrollRevealGroup staggerChildren={0.1} className="grid grid-cols-1 md:grid-cols-2 gap-8 perspective-1000">
               {services.map((srv) => (
                 <div
                   key={srv.id}
-                  className="bg-white rounded-architectural border border-neutral-concrete shadow-warm overflow-hidden flex flex-col justify-between hover:shadow-warm-lg transition-all"
+                  className="bg-white rounded-architectural border border-neutral-concrete shadow-warm overflow-hidden flex flex-col justify-between hover:shadow-3d-hover transition-all card-3d preserve-3d"
                 >
-                  <div>
+                  <div className="transform translate-z-10 flex-1">
                     {/* Service Photo Cover */}
                     {srv.image_url && (
                       <div className="relative h-56 bg-neutral-200 overflow-hidden">
-                        <img
-                          src={srv.image_url}
-                          alt={srv.title}
-                          className="w-full h-full object-cover"
-                          onError={(e: any) => {
-                            e.target.src = 'https://images.unsplash.com/photo-1541888946425-d0fbb186a5b7?auto=format&fit=crop&w=1200&q=80';
-                          }}
-                        />
-                        <span className="absolute top-3 left-3 px-3 py-1 bg-neutral-charcoal/90 text-white text-[10px] font-bold uppercase tracking-wider rounded-md">
+                        <CardImageCarousel images={[srv.image_url]} alt={srv.title} interval={4000} />
+                        <span className="absolute top-3 left-3 px-3 py-1 bg-neutral-charcoal/90 text-white text-[10px] font-bold uppercase tracking-wider rounded-md transform translate-z-10">
                           {srv.category}
                         </span>
                       </div>
